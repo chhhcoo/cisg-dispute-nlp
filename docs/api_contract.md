@@ -1,0 +1,48 @@
+# 模块接口契约（A 维护，第 1 天冻结）
+
+> 第 7 天验收时冻结字段名与返回样例；编号、空值、语种和错误返回一起检查。
+> 三人各自用固定样例验证自己的接口，不等待他人完成。
+
+## A → B / C：数据接口
+
+- `load_cases(path) -> list[dict]`：按 `docs/schema.md` 的 cases.jsonl 字段返回。
+- `load_solutions(path) -> list[dict]`：按 solutions.jsonl 字段返回，以 `case_id` 关联。
+- 数据版本：以 `data/processed/` 下的快照为准；第二周 A 发布版本化快照，B/C 在同一快照上跑实验。
+
+## B → C：案情提取与检索接口
+
+```python
+# src/extraction/case_features.py
+extract_case_features(text: str) -> dict
+# => {"keywords": [...], "facts": [...], "evidence": [...]}
+
+# src/retrieval/search_service.py
+search(query: dict) -> list[dict]
+# => [{"case_id": str, "score": float,
+#      "matched_terms": [...], "expansion_terms": [...]}]
+```
+
+缺失或无法确定的字段返回 `null` 并在 `notes` / `error` 说明，不得臆造。
+
+## C：方案生成接口
+
+```python
+# src/reasoning/solution_builder.py
+build_solution(retrieved_cases: list[dict], case_features: dict) -> list[dict]
+# => [{"remedy_text": str, "condition": str, "source": str,
+#      "status": "satisfied|unsatisfied|unknown", "note": str}]
+```
+
+条件三态：满足 / 不满足 / 未知。关键事实缺失时保留条件分支，不强行组合；超出案例库与规则覆盖范围时返回明确说明“无法形成完整方案”。
+
+## 网页集成约定（C）
+
+- 文档页调用 A 的 `document` 模块，展示关键词、实体、摘要与章节总结，摘要句可定位原文。
+- 案情页调用 B 的提取 / 检索与 C 的方案生成，展示：要素、扩展词、命中依据、相关性排序、逐案解读、候选方案与来源。
+- 必须保留人工审核与修订记录；显著位置标注“仅供参考，不构成法律意见”。
+
+## 变更流程
+
+1. 在本文登记变更（字段、示例、影响方）。
+2. 群里通知，相关方确认后再改代码。
+3. 第 7 天冻结后非必要不改；确需改动须同步更新 `docs/schema.md` 与测试。

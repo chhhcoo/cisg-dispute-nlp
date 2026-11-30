@@ -1,0 +1,13 @@
+# 网页配置（C 维护）
+app:
+  title: "CISG 国际贸易纠纷 NLP 辅助分析系统"
+  language: "zh-CN"
+  page_title: "CISG 案例检索与方案辅助"
+  disclaimer: "本系统输出仅供参考，不构成法律意见；所有方案须经人工审核。"
+  upload:
+    accept_formats: [".pdf", ".docx"]
+    max_size_mb: 50
+  paths:
+    cases: "data/processed/cases.jsonl"
+    solutions: "data/processed/solutions.jsonl"
+    results_dir: "results"

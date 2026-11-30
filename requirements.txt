@@ -1,0 +1,21 @@
+# 公共
+python>=3.10
+PyYAML>=6.0
+pytest>=8.0
+
+# A：文档解析、关键词与摘要
+PyMuPDF>=1.23          # PDF 文本提取
+python-docx>=1.1       # DOCX 文本提取
+scikit-learn>=1.4      # TF-IDF
+networkx>=3.2          # TextRank
+regex>=2024.1.1
+
+# B：检索与查询扩展
+rank-bm25>=0.2.2       # BM25 基线
+gensim>=4.3            # Word2Vec / FastText 词向量查询扩展
+numpy>=1.26
+nltk>=3.8              # 英文分词（首次使用需下载停用词/分词数据）
+
+# C：网页展示
+streamlit>=1.32
+pandas>=2.2

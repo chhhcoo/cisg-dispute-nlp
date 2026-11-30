@@ -28,14 +28,15 @@ cisg-dispute-nlp/
 ├── requirements.txt           # Python 依赖（A）
 ├── .gitignore                 # 忽略原始 PDF、环境文件（A）
 ├── config/                    # app.yaml（C）/ retrieval.yaml（B）
-├── docs/                      # schema / api_contract / data_collection（A）
+├── docs/                      # schema / api_contract / data_collection / team_workflow（A）
 │                              # retrieval_experiment（B）/ cbr_rules（C）
 ├── data/
 │   ├── raw/pdfs/              # 原始 PDF，本地保存，不入库
 │   ├── interim/extracted_text/# 解析全文，本地保存，不入库
-│   ├── processed/             # cases.jsonl（A）/ solutions.jsonl（C）
+│   ├── processed/             # cases.jsonl（A）/ solutions.jsonl（C）/ snapshots（版本快照）
 │   ├── metadata/              # sources_A/B/C.csv + sources.csv
-│   └── annotations/           # retrieval_labels.csv（B）/ copy remedy_labels.csv（C）
+│   ├── annotations/           # retrieval_labels.csv（B）/ remedy_labels.csv（C）
+│   └── review/                # 人工审核与修订记录（C）
 ├── src/
 │   ├── common/                # schema.py / data_loader.py（A）
 │   ├── document/              # 文档分析（A）
@@ -53,7 +54,7 @@ cisg-dispute-nlp/
 
 | 角色 | 负责内容 |
 | --- | --- |
-| **A（仓库 Owner）**&#8203; | Python 环境与目录、统一字段与接口、案例采集 / 去重 / 入库、三份来源清单合并、专业文档解析与摘要、README 与数据文档、最终提交 |
+| **A（仓库 Owner）** | Python 环境与目录、统一字段与接口、案例采集 / 去重 / 入库、三份来源清单合并、专业文档解析与摘要、README 与数据文档、最终提交 |
 | **B** | CISG 领域要素抽取、英文分词、BM25 基线、词向量查询扩展与过滤、相关性标注、检索实验与结果分析 |
 | **C** | 历史措施核验、三值条件判断与冲突检查、候选方案生成、Streamlit 两页面与联调、方案人工评测 |
 
