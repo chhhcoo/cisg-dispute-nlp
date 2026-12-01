@@ -4,7 +4,7 @@
 
 | 项 | 填写 |
 | --- | --- |
-| Owner | `chhcoo`（你的账号） |
+| Owner | `chhhcoo`（你的账号，三个 h） |
 | Repository name | `cisg-dispute-nlp`（截图显示可用） |
 | Description | 见下方“仓库简介” |
 | Visibility | Private（私有，避免公开传播案例数据与未定稿代码） |
@@ -12,7 +12,7 @@
 | Add .gitignore | **关闭**（本地已按数据合规定制） |
 | Add license | No license（课程作业，未指定开源许可） |
 
-然后点 **Create repository**，得到仓库地址（下称 `<URL>`，形如 `https://github.com/chhcoo/cisg-dispute-nlp.git`）。
+然后点 **Create repository**，得到仓库地址（下称 `<URL>`，本项目实际为 `https://github.com/chhhcoo/cisg-dispute-nlp.git`）。
 
 ## 2. 仓库简介（Description 文案，直接复制）
 
