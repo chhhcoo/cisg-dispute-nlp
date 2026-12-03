@@ -1,14 +1,17 @@
+# 运行环境：Python >= 3.10（这不是 pip 依赖，请用 python -m pip 安装下列包）
+
 # 公共
-python>=3.10
 PyYAML>=6.0
 pytest>=8.0
 
 # A：文档解析、关键词与摘要
-PyMuPDF>=1.23          # PDF 文本提取
-python-docx>=1.1       # DOCX 文本提取
-scikit-learn>=1.4      # TF-IDF
-networkx>=3.2          # TextRank
-regex>=2024.1.1
+# 以下为“可选加速/增强依赖”：未安装时 src/document 会自动回退到标准库实现
+PyMuPDF>=1.23          # PDF 文本提取；未装时回退 pypdf（至少装 pypdf 或 PyMuPDF 之一）
+pypdf>=4.0             # PDF 轻量回退后端
+python-docx>=1.1       # DOCX 文本提取；未装时直接读 OOXML
+scikit-learn>=1.4      # TF-IDF；未装时用标准库 TF-IDF 回退
+networkx>=3.2          # TextRank；未装时用纯 Python 幂迭代回退
+regex>=2024.1.1        # 可选，当前代码用标准库 re 即可
 
 # B：检索与查询扩展
 rank-bm25>=0.2.2       # BM25 基线

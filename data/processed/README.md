@@ -18,14 +18,15 @@ python scripts/build_cases.py              # 文本+元数据 → cases.jsonl（
 python scripts/validate_dataset.py         # 校验，报告在 data/interim/validation_report.txt
 ```
 
-质量现状（须人工核对后才能作为正式实验数据）：
+质量现状（2026-12-03 抽检修正后；仍须人工核对后才能作为正式实验数据）：
 
 | 指标 | 数量 |
 | --- | --- |
 | 正式案例 | 125 |
-| 有 facts | 97（其中部分为正文前段启发式抽取，notes 已标记） |
-| 有 issues | 72 |
-| facts / issues 为空 | 28 / 53 |
+| 有 facts | 90（含抽检后清空和原文直引补录，notes 已标记） |
+| 有 issues | 67 |
+| facts / issues 为空 | 35 / 58 |
 | 有 fullText / 仅摘要 | 105 / 20 |
+| 争议类型 | `other` 87 / `goods_nonconformity` 33 / `late_delivery` 5 |
 
-`dispute_type` 为关键词初判、全部标注"须人工核对"；`facts`/`issues` 均为原文抽取并附 `page_ref` 页码，未新增事实。校验报告中的 warning 即上述待核对项，无 ERROR。建议 A 先人工抽检两类争议各 10 条，修正后再冻结 `snapshots/v1/`。
+`dispute_type` 经 20 条抽检后修正 8 条误判，其余仍为关键词初判、标注"须人工核对"；`facts`/`issues` 均为原文抽取并附 `page_ref` 页码，未新增事实。校验报告 0 ERROR / 93 WARNING（均为待核对项）。抽检明细见 `docs/data_audit_report.md`，抽检前快照在 `snapshots/pre_audit_2026-12-03/`。冻结 `snapshots/v1/` 前请沿用该报告的 B/C 使用建议。
