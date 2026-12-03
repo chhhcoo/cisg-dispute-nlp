@@ -11,6 +11,22 @@
 
 首版优先覆盖两类争议：**货物不符合同**（CISG 第 35 条）、**迟延交货**。目标 40–60 个去重检索案例，其中 12–18 个带核验措施与条件。
 
+### 已到位的 CISG-online 2023–2026 数据集（A 采集，2026-11-28）
+
+已采集并落盘，可直接作为全文库使用，无需重新下载：
+
+| 内容 | 数量 | 本地位置 | 是否入库 |
+| --- | --- | --- | --- |
+| 案例元数据 | 786 条 | `data/metadata/cisg_online_2023_2026_metadata.csv` | 是 |
+| 案例 ID 清单 | 786 条 | `data/metadata/case_ids_2023_2026.txt` | 是 |
+| 原始 PDF | 135 个（英文 125 / 中文 10） | `data/raw/pdfs/` | 否（`.gitignore` 排除） |
+| 来源登记 | 125 个有 PDF 的案例 | `data/metadata/sources_A.csv` | 是 |
+
+- 125 个案例中：**105 个有 fullText**（可作检索与方案抽取主库）、**20 个仅 abstract/translation**（缺裁判理由，只入检索库、不入方案抽取）。
+- 年份：2023 年 48、2024 年 34、2025 年 33、2026 年 10；辖区以 USA（64）、中国（10）、荷兰（9）为主，11 条辖区空值。
+- 字段映射脚本：`python scripts/import_collected_cases.py`（读 metadata + 聚合本地 PDF → 重写 `sources_A.csv`）。**注意**：PDF 文件名里的两个数字都是 `cisg_no`，不是 metadata 里的站点内部 `case_id`，关联必须用 `cisg_no`。
+- 这批案例 `dispute_type` 与 `facts`/`issues` 尚未标注，需人工阅读原文后填入 `cases.jsonl`；不得自动猜测。与 CLOUT 摘要库的关系：CLOUT 作基础检索库，本批 CISG-online 作全文补充，二者用 `dispute_id` 归并去重。
+
 ## 2. 分工下载（第 1 周）
 
 | 成员 | 下载任务 | 交给 A 的材料 |

@@ -3,6 +3,8 @@ data/raw/pdfs/*
 !data/raw/pdfs/.gitkeep
 data/interim/extracted_text/*
 !data/interim/extracted_text/.gitkeep
+data/interim/parse_log.txt
+data/interim/validation_report.txt
 
 # Python 环境与缓存
 .venv/

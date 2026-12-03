@@ -8,6 +8,7 @@
 - `load_cases(path) -> list[dict]`：按 `docs/schema.md` 的 cases.jsonl 字段返回。
 - `load_solutions(path) -> list[dict]`：按 solutions.jsonl 字段返回，以 `case_id` 关联。
 - 数据版本：以 `data/processed/` 下的快照为准；第二周 A 发布版本化快照，B/C 在同一快照上跑实验。
+- 来源登记脚本（2026-12-03 新增）：`python scripts/import_collected_cases.py`，读 `data/metadata/cisg_online_2023_2026_metadata.csv` + `data/raw/pdfs/`，重写 `sources_A.csv`（125 行）。关联键为 `cisg_no`（PDF 文件名两个数字位均为 cisg_no，非站点 case_id），不改动 `cases.jsonl`。
 
 ## B → C：案情提取与检索接口
 
