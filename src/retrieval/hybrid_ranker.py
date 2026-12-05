@@ -1,8 +1,9 @@
-"""扩展词加权排序。负责人：B
-
-融合 BM25 得分、语义相似度与案件要素匹配；输出 matched_terms / expansion_terms 供解释。
-"""
+"""Combine lexical and expansion BM25 scores, with stable ties."""
 
 
 def rerank(candidates, weights):
-    raise NotImplementedError("B：待实现")
+    weight = float(weights.get("expansion_weight",0.3))
+    if not 0 <= weight <= 1:
+        raise ValueError("expansion_weight must be between 0 and 1")
+    rows = [{**c,"score":c["base_score"]+weight*c["expansion_score"]} for c in candidates]
+    return sorted((c for c in rows if c["score"]>0),key=lambda c:(-c["score"],c["case_id"]))
