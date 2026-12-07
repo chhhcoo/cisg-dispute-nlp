@@ -7,8 +7,29 @@ import streamlit as st
 from src.extraction.case_features import extract_case_features
 from src.retrieval.search_service import get_service
 from src.reasoning.solution_builder import build_solution
+import json
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+import uuid
+# =========================
+# 人工审核记录保存
+# =========================
+
+CURRENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CURRENT_DIR.parents[3]
+
+REVIEW_DIR = PROJECT_ROOT / "data" / "review"
+REVIEW_FILE = REVIEW_DIR / "review_records.jsonl"
 
 
+def save_review_record(record):
+
+    REVIEW_DIR.mkdir(parents=True, exist_ok=True)
+
+    with open(REVIEW_FILE, "a", encoding="utf-8") as f:
+        f.write(
+            json.dumps(record, ensure_ascii=False) + "\n"
+        )
 def render_case_page():
 
     st.markdown(
@@ -70,7 +91,10 @@ def render_case_page():
 
             st.session_state.current_case_text = case_text
             st.session_state.current_search_method = search_method
-
+        # 为本次案件分析生成唯一编号
+        st.session_state.case_analysis_id = (
+            "CASE-" + uuid.uuid4().hex[:12]
+        )
     # =========================
     # 3. 分析报告
     # =========================
@@ -279,7 +303,8 @@ def render_case_page():
                         results,
                         features
                     )
-
+                # 保存候选方案，供后面的人工审核区域使用
+                st.session_state.candidate_solutions = candidate_solutions
                 if not candidate_solutions:
 
                     st.warning(
@@ -375,23 +400,139 @@ def render_case_page():
     # 4. 人工审核与修改
     # =========================
 
+        # =========================
+    # 4. 人工审核与修改
+    # =========================
+
     if st.session_state.get("case_analyzed", False):
 
         st.markdown("### 五、人工审核与修改")
 
-        review_text = st.text_area(
-            "审核意见或修改内容",
-            placeholder="请输入人工审核意见或修改内容...",
-            height=120,
-            key="review_text"
+        # 本次案件分析编号
+        case_analysis_id = st.session_state.case_analysis_id
+
+        # 检查候选方案是否存在
+        if "candidate_solutions" in st.session_state:
+
+            candidates = st.session_state.candidate_solutions
+
+        else:
+
+            candidates = []
+
+        if not candidates:
+
+            st.info("当前没有候选方案可供审核。")
+
+        else:
+
+            for i, candidate in enumerate(candidates, 1):
+
+                # 候选方案编号
+                candidate_id = candidate.get(
+                    "candidate_id",
+                    f"{case_analysis_id}-C{i}"
+                )
+
+                remedy_text = candidate.get(
+                    "remedy_text",
+                    "暂无措施内容"
+                )
+
+                with st.container(border=True):
+
+                    st.markdown(f"#### 候选方案 {i}")
+
+                    st.write("**原始候选方案：**")
+                    st.write(remedy_text)
+
+                    # 审核操作
+                    action = st.selectbox(
+                        "审核操作",
+                        ["accept", "edit", "reject"],
+                        format_func=lambda x: {
+                            "accept": "接受",
+                            "edit": "修改",
+                            "reject": "拒绝"
+                        }[x],
+                        key=f"action_{case_analysis_id}_{candidate_id}"
+                    )
+
+                    # 修改后的方案
+                    if action == "edit":
+
+                        after = st.text_area(
+                            "修改后的方案内容",
+                            value=remedy_text,
+                            key=f"after_{case_analysis_id}_{candidate_id}"
+                        )
+
+                    else:
+
+                        after = remedy_text
+
+                    # 审核人员
+                    reviewer = st.text_input(
+                        "审核人员",
+                        key=f"reviewer_{case_analysis_id}_{candidate_id}"
+                    )
+
+                    # 审核意见
+                    note = st.text_area(
+                        "审核意见",
+                        key=f"note_{case_analysis_id}_{candidate_id}"
+                    )
+
+                    if st.button(
+                        "提交审核",
+                        key=f"submit_{case_analysis_id}_{candidate_id}"
+                    ):
+
+                        if not reviewer.strip():
+
+                            st.warning("请填写审核人员。")
+
+                        elif action == "edit" and not after.strip():
+
+                            st.warning("修改后的方案不能为空。")
+
+                        else:
+
+                            record = {
+                                "timestamp": datetime.now(
+                                    timezone(timedelta(hours=8))
+                                ).isoformat(timespec="seconds"),
+
+                                "case_analysis_id": case_analysis_id,
+
+                                "candidate_id": candidate_id,
+
+                                "source_case_id": candidate.get(
+                                    "source_case_id"
+                                ),
+
+                                "source_remedy_id": candidate.get(
+                                    "remedy_id"
+                                ),
+
+                                "action": action,
+
+                                "before": remedy_text,
+
+                                "after": after,
+
+                                "reviewer": reviewer,
+
+                                "note": note
+                            }
+
+                            save_review_record(record)
+
+                            st.success("审核记录保存成功！")
+
+                            st.json(record)
+
+        st.caption(
+            "人工审核记录仅用于保存本次审核结果，"
+            "不会自动修改历史措施库 solutions.jsonl。"
         )
-
-        if st.button("提交审核意见", key="submit_review"):
-
-            if review_text.strip():
-
-                st.success("审核意见已填写。")
-
-            else:
-
-                st.warning("请先填写审核意见。")

@@ -323,16 +323,23 @@ def build_solution(retrieved_cases, case_features):
 
     final_results = []
 
-    for item in final_candidates:
+    for index,item in final_candidates:
 
         final_results.append({
+            # 本次分析生成的候选方案编号
+            "candidate_id": f"C{index}",
 
+        # 来源历史案例
+            "source_case_id": item["source"].split(" / ")[0],
+
+        # 来源历史措施编号
+            "source_remedy_id": item["remedy_id"],
             "remedy_text": item["remedy_text"],
 
             "condition": item["condition"],
 
             "source": item["source"],
-
+            "evidence": item["evidence"],
             "status": item["status"],
 
             "note": item["note"]
