@@ -2,72 +2,20 @@
 
 展示关键词、重要实体、摘要、章节总结；摘要句可定位原文。
 """
+"""专业文档分析页面。负责人：C（调用 A 的 document 模块）"""
+
 import streamlit as st
+import tempfile
+from pathlib import Path
 
+# 调用 A 组提供的文档分析接口
+from src.document import (
+    parse_document,
+    extract_keywords,
+    summarize,
+    summarize_sections
+)
 
-# ==========================================
-# 1. 虚拟文档分析接口
-# 后续接入 A 组模块时，只需要替换这个函数
-# ==========================================
-
-def mock_document_analysis(file):
-    """
-    虚拟文档分析接口。
-
-    当前仅返回模拟数据，不进行真正的 PDF/DOCX 内容解析。
-    后续替换为 A 组的实际文档分析函数。
-    """
-
-    return {
-        "filename": file.name,
-
-        "keywords": [
-            "CISG",
-            "International Sales Contract",
-            "Breach of Contract",
-            "Damages",
-            "Delivery Obligations"
-        ],
-
-        "summary": (
-            "This document concerns an international sales dispute "
-            "involving contractual obligations, delivery issues and "
-            "the application of the CISG. The parties have raised "
-            "disputes regarding contractual performance and possible remedies."
-        ),
-
-        "paragraph_summaries": [
-            {
-                "title": "第一部分：案件背景",
-                "content": (
-                    "介绍合同双方的基本情况、合同订立过程以及争议产生的背景。"
-                )
-            },
-            {
-                "title": "第二部分：争议焦点",
-                "content": (
-                    "围绕合同履行、货物交付以及双方争议展开分析。"
-                )
-            },
-            {
-                "title": "第三部分：法律分析",
-                "content": (
-                    "分析相关合同义务以及 CISG 在本案中的适用情况。"
-                )
-            },
-            {
-                "title": "第四部分：裁判结果",
-                "content": (
-                    "展示法院或仲裁机构对相关争议作出的处理结果。"
-                )
-            }
-        ]
-    }
-
-
-# ==========================================
-# 2. 专业文档分析页面
-# ==========================================
 
 def render_document_page():
 
@@ -76,134 +24,248 @@ def render_document_page():
         unsafe_allow_html=True
     )
 
-    st.write(
+    st.markdown(
         "上传 CISG 国际贸易纠纷相关文档，"
-        "系统将提取关键词、生成案例摘要并进行分段总结。"
+        "系统将自动提取关键词、生成全文摘要和章节总结。"
     )
 
-    # --------------------------------------
-    # 文件上传区域
-    # --------------------------------------
+    # =========================
+    # 1. 文件上传
+    # =========================
 
     with st.container(border=True):
 
-        st.markdown("### 上传专业文档")
-
         uploaded_file = st.file_uploader(
-            "请选择 PDF 或 DOCX 文件",
+            "上传专业文档",
             type=["pdf", "docx"],
-            key="document_file"
+            help="支持 PDF 和 DOCX 格式"
         )
 
-        if uploaded_file is not None:
+        analyze_clicked = st.button(
+            "开始分析",
+            use_container_width=True,
+            key="document_analyze"
+        )
 
-            st.success(f"已选择文件：{uploaded_file.name}")
-
-            st.caption(
-                f"文件大小：{uploaded_file.size / 1024:.2f} KB"
-            )
-
-    # --------------------------------------
-    # 开始分析按钮
-    # --------------------------------------
-
-    with st.container():
-
-        col1, col2, col3 = st.columns([1, 1, 1])
-
-        with col2:
-            analyze_clicked = st.button(
-                "开始分析",
-                key="document_analyze_button",
-                use_container_width=True
-            )
-
-    # --------------------------------------
-    # 执行虚拟分析
-    # --------------------------------------
+    # =========================
+    # 2. 执行文档分析
+    # =========================
 
     if analyze_clicked:
 
         if uploaded_file is None:
 
-            st.warning("请先上传 PDF 或 DOCX 文件。")
+            st.warning("请先上传文件。")
+
+            st.session_state.document_analyzed = False
 
         else:
 
-            with st.spinner("正在分析文档，请稍候..."):
+            try:
 
-                try:
-                    result = mock_document_analysis(uploaded_file)
+                with st.spinner("正在解析文档并提取关键信息..."):
 
-                    st.session_state.document_result = result
-                    st.session_state.document_uploaded = True
+                    # 使用临时文件保存上传内容
+                    suffix = Path(uploaded_file.name).suffix.lower()
 
-                except Exception as e:
+                    with tempfile.NamedTemporaryFile(
+                        delete=False,
+                        suffix=suffix
+                    ) as temp_file:
 
-                    st.error(f"文档分析失败：{str(e)}")
+                        temp_file.write(uploaded_file.getbuffer())
 
-    # --------------------------------------
-    # 展示分析报告
-    # --------------------------------------
+                        temp_path = Path(temp_file.name)
 
-    if st.session_state.get("document_uploaded", False):
+                    try:
 
-        result = st.session_state.get("document_result")
+                        # 调用 A 组文档解析接口
+                        parsed_result = parse_document(temp_path)
 
-        if result:
+                    finally:
 
-            st.markdown("---")
+                        # 删除临时文件
+                        temp_path.unlink(missing_ok=True)
 
-            st.markdown("## 文档分析报告")
+                    # 获取解析后的全文
+                    document_text = parsed_result["text"]
 
-            st.caption(
-                f"分析文件：{result['filename']}"
+                    if not document_text.strip():
+
+                        raise ValueError("未能从文档中提取到有效文本。")
+
+                    # 调用 A 组关键词提取接口
+                    keywords = extract_keywords(
+                        document_text,
+                        top_k=10
+                    )
+
+                    # 调用 A 组全文摘要接口
+                    summary = summarize(
+                        document_text,
+                        ratio=0.2
+                    )
+
+                    # 调用 A 组章节总结接口
+                    section_summaries = summarize_sections(
+                        document_text,
+                        ratio=0.2
+                    )
+
+                # 保存分析结果，防止页面重新运行后丢失
+                st.session_state.document_result = {
+                    "filename": uploaded_file.name,
+                    "format": parsed_result["format"],
+                    "backend": parsed_result["backend"],
+                    "text": document_text,
+                    "sections": parsed_result["sections"],
+                    "keywords": keywords,
+                    "summary": summary,
+                    "section_summaries": section_summaries
+                }
+
+                st.session_state.document_analyzed = True
+
+                st.success("文档分析完成！")
+
+            except Exception as e:
+
+                st.session_state.document_analyzed = False
+
+                st.error(f"文档分析失败：{str(e)}")
+
+    # =========================
+    # 3. 展示分析结果
+    # =========================
+
+    if st.session_state.get("document_analyzed", False):
+
+        result = st.session_state.document_result
+
+        st.markdown("---")
+
+        st.markdown("### 一、文档基本信息")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.write("**文件名称：**", result["filename"])
+
+            st.write("**文件格式：**", result["format"].upper())
+
+        with col2:
+
+            st.write("**解析方式：**", result["backend"])
+
+            st.write("**识别章节数：**", len(result["sections"]))
+
+        # =========================
+        # 4. 关键词提取
+        # =========================
+
+        st.markdown("### 二、关键词提取")
+
+        keywords = result["keywords"]
+
+        if keywords:
+
+            keyword_data = [
+                {
+                    "关键词": term,
+                    "权重": weight
+                }
+                for term, weight in keywords
+            ]
+
+            st.dataframe(
+                keyword_data,
+                use_container_width=True,
+                hide_index=True
             )
 
-            # 关键词
+        else:
 
-            with st.container(border=True):
+            st.info("没有提取到关键词。")
 
-                st.markdown("### 一、关键词")
+        # =========================
+        # 5. 全文摘要
+        # =========================
 
-                keywords_html = ""
+        st.markdown("### 三、全文摘要")
 
-                for keyword in result["keywords"]:
+        summary = result["summary"]
 
-                    keywords_html += (
-                        f'<span class="keyword-tag">'
-                        f'{keyword}</span> '
+        if summary:
+
+            for index, item in enumerate(summary, 1):
+
+                with st.container(border=True):
+
+                    st.write(f"**摘要 {index}**")
+
+                    st.write(item["sentence"])
+
+                    st.caption(
+                        f"原文位置：{item['source_loc']}"
                     )
 
-                st.markdown(
-                    keywords_html,
-                    unsafe_allow_html=True
-                )
+        else:
 
-            # 案例摘要
+            st.info("未能生成全文摘要。")
 
-            with st.container(border=True):
+        # =========================
+        # 6. 章节总结
+        # =========================
 
-                st.markdown("### 二、案例摘要")
+        st.markdown("### 四、章节总结")
 
-                st.write(result["summary"])
+        section_summaries = result["section_summaries"]
 
-            # 分段总结
+        if section_summaries:
 
-            with st.container(border=True):
+            for index, section in enumerate(
+                section_summaries,
+                1
+            ):
 
-                st.markdown("### 三、分段总结")
-
-                for index, paragraph in enumerate(
-                    result["paragraph_summaries"],
-                    start=1
+                with st.expander(
+                    f"{index}. {section['title']}"
                 ):
 
-                    st.markdown(
-                        f"**{index}. {paragraph['title']}**"
+                    st.caption(
+                        f"章节位置：{section['source_loc']}"
                     )
 
-                    st.write(paragraph["content"])
+                    for sentence in section["sentences"]:
 
-                    if index != len(result["paragraph_summaries"]):
-                        st.markdown("---")
+                        st.write(
+                            "• " + sentence["sentence"]
+                        )
+
+                        st.caption(
+                            f"原文位置：{sentence['source_loc']}"
+                        )
+
+        else:
+
+            st.info("没有识别到有效章节总结。")
+
+        # =========================
+        # 7. 原文查看
+        # =========================
+
+        with st.expander("查看文档解析后的全文"):
+
+            st.text_area(
+                "解析文本",
+                value=result["text"],
+                height=400,
+                disabled=True,
+                key="document_full_text"
+            )
+
+        st.caption(
+            "文档分析结果仅供参考，摘要内容来自原文抽取，"
+            "请结合原始文档进行人工核验。"
+        )
