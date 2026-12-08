@@ -124,3 +124,11 @@ case_id,cisg_no,case_name,decision_date,dispute_id,role,group_size
 14917,7003,Xiamen ITG Group Corp. Ltd. v. Dashir International Inc.,13 September 2023,DISPUTE-CISG-7003,primary,1
 15099,7182,"Xiamen ITG Group Corp., Ltd. v. Peace Bird Trading Corp. et al.",30 August 2024,DISPUTE-CISG-7182,primary,2
 15560,7643,"Xiamen ITG Group Corp., Ltd. v. Peace Bird Trading Corp. et al.",12 September 2025,DISPUTE-CISG-7182,related,2
+CISG-256,256,Tribunal Cantonal du Valais (IIe Cour Civile); C1 97 288,1998-06-29,DISPUTE-CISG-256,primary,1
+CISG-462,462,Tribunal of International Commercial Arbitration at the Russian Federation Chamber of Commerce and Industry; Case No. 3/1996,1997-05-13,DISPUTE-CISG-462,primary,1
+CISG-959,959,Economic Court of Grodno Region,2008-07-23,DISPUTE-CISG-959,primary,1
+CISG-1405,1405,International Commercial Arbitration Court at the Ukrainian Chamber of Commerce and Industry,2012-01-23,DISPUTE-CISG-1405,primary,1
+CISG-4973,4973,Chemical Substance Case; ICC International Court of Arbitration; Case No. 9887,,DISPUTE-CISG-4973,primary,1
+CISG-549,549,Provincial Court of Valencia (Sixth Division); Americana Juice Import Inc. v. Cherubino Salvagnini S.A.,2003-06-07,DISPUTE-CISG-549,primary,1
+CISG-1496,1496,J.M. Smithuis Pre Pain B.V. v. Bakkersgoud B.V.B.A.; Commercial Court Hasselt; Case No. 04/3568,2005-09-20,DISPUTE-CISG-1496,primary,1
+CISG-5922,5922,Diamprest S.A.S. v. Sebex S.A.; Cour d'appel de Paris,2022-03-01,DISPUTE-CISG-5922,primary,1

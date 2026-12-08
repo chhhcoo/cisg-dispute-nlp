@@ -84,16 +84,16 @@ class SchemaTests(unittest.TestCase):
 class DataLoaderTests(unittest.TestCase):
     def test_load_real_cases(self):
         cases = load_cases(CASES_PATH)
-        self.assertEqual(len(cases), 125)
+        self.assertEqual(len(cases), 133)  # A 125 + C 补充 8（2026-12-08 入库）
         self.assertTrue(all(not validate_case(case) for case in cases))
 
     def test_case_stats(self):
         stats = case_stats(load_cases(CASES_PATH))
-        self.assertEqual(stats["total"], 125)
-        self.assertEqual(stats["by_dispute_type"]["late_delivery"], 5)
+        self.assertEqual(stats["total"], 133)
+        self.assertEqual(stats["by_dispute_type"]["late_delivery"], 12)
         self.assertEqual(stats["by_dispute_type"]["goods_nonconformity"], 33)
-        self.assertEqual(stats["with_facts"], 90)
-        self.assertEqual(stats["with_issues"], 67)
+        self.assertEqual(stats["with_facts"], 98)
+        self.assertEqual(stats["with_issues"], 74)
 
     def test_load_real_solutions(self):
         solutions = load_solutions(SOLUTIONS_PATH)
