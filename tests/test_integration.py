@@ -97,8 +97,11 @@ class DataLoaderTests(unittest.TestCase):
 
     def test_load_real_solutions(self):
         solutions = load_solutions(SOLUTIONS_PATH)
-        self.assertEqual(len(solutions), 1)
+        # A 分支自带 1 条样例；与 C 分支合并后为 25 条真实措施。
+        # 两种场景都应能加载且全部通过 schema 校验。
+        self.assertGreaterEqual(len(solutions), 1)
         self.assertTrue(all(not validate_solution(item) for item in solutions))
+        self.assertEqual(len({s["remedy_id"] for s in solutions}), len(solutions))
 
     def test_strict_mode_skips_bad_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
