@@ -323,7 +323,7 @@ def build_solution(retrieved_cases, case_features):
 
     final_results = []
 
-    for index,item in final_candidates:
+    for index, item in enumerate(final_candidates, 1):
 
         final_results.append({
             # 本次分析生成的候选方案编号

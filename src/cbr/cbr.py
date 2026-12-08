@@ -365,7 +365,7 @@ def run_cbr(
 if __name__ == "__main__":
 
     # 假设 B 模块检索出了两个历史案例
-    retrieved_case_ids = ["15271", "15325"]
+    retrieved_case_ids = ["CISG-7354", "CISG-7408"]
 
     # 假设人工或其他可靠判断模块已经判断了条件
     condition_judgments = {

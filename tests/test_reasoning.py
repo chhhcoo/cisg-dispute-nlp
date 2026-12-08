@@ -28,7 +28,7 @@ class TestConditionChecker(unittest.TestCase):
 
     def setUp(self):
         self.remedy = {
-            "case_id": "14589",
+            "case_id": "CISG-6675",
             "remedy_id": "R-TEST-001",
             "remedy_text": "Test remedy",
             "condition": "The contractual obligation must be established."
@@ -101,7 +101,7 @@ class TestSolutionBuilder(unittest.TestCase):
 
         retrieved_cases = [
             {
-                "case_id": "14589",
+                "case_id": "CISG-6675",
                 "score": 1.0,
                 "case_name": "Test Case"
             }
@@ -129,7 +129,7 @@ class TestSolutionBuilder(unittest.TestCase):
 
         retrieved_cases = [
             {
-                "case_id": "14589",
+                "case_id": "CISG-6675",
                 "score": 1.0
             }
         ]
