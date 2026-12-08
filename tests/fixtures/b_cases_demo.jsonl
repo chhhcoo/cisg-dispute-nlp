@@ -1,0 +1,2 @@
+{"case_id": "DEMO-1", "dispute_id": "DEMO-D1", "case_name": "Synthetic goods example", "language": "en", "facts": ["The buyer received defective goods and requested replacement."], "issues": ["Notice of nonconformity"], "source_url": null, "page_ref": null}
+{"case_id": "DEMO-2", "dispute_id": "DEMO-D2", "case_name": "Synthetic delivery example", "language": "en", "facts": ["The seller delivered goods six weeks late."], "issues": ["Damages for delayed delivery"], "source_url": null, "page_ref": null}

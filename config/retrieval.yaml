@@ -1,23 +1,18 @@
-# 检索参数配置（B 维护）
-# 阈值只用开发集调，冻结测试集后不再改
+# B: initial development settings; freeze before test evaluation.
 random_seed: 42
-
 index:
-  fields: ["facts", "issues"]     # 检索字段固定为事实与争点
+  fields: ["facts", "issues"]
   language: "en"
-
+  path: "data/interim/extracted_text/bm25_index.json"
 bm25:
   k1: 1.5
   b: 0.75
-
 query_expansion:
-  enabled: true
-  model: "fasttext-en"             # 英文预训练词向量，命名待 B 定
-  top_k: 5
-  similarity_threshold: 0.75
-  expansion_weight: 0.3            # 低权重计分
-  domain_filter: true              # M3：领域词表过滤
-
+  model_path: "data/interim/extracted_text/wiki-news-300d-1M.vec"
+  model_format: "word2vec-text"
+  top_k: 3
+  similarity_threshold: 0.6
+  expansion_weight: 0.3
 evaluation:
   metrics: ["ndcg@5", "p@5"]
   relevance_levels: [0, 1, 2]

@@ -1,5 +1,10 @@
-"""英文分词。负责人：B"""
+"""Deterministic English tokenization; preserves negation, numbers and articles."""
+import re
+import unicodedata
 
 
 def tokenize(text):
-    raise NotImplementedError("B：待实现")
+    if not isinstance(text, str):
+        raise ValueError("text must be a string")
+    return re.findall(r"[a-z]+(?:'[a-z]+)?|\d+(?:\.\d+)?",
+                      unicodedata.normalize("NFKC", text).lower().replace("’", "'"))

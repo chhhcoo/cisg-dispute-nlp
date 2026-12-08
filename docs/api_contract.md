@@ -63,3 +63,9 @@ build_solution(retrieved_cases: list[dict], case_features: dict) -> list[dict]
 1. 在本文登记变更（字段、示例、影响方）。
 2. 群里通知，相关方确认后再改代码。
 3. 第 7 天冻结后非必要不改；确需改动须同步更新 `docs/schema.md` 与测试。
+
+## B 实现补充登记 2026 年 12 月 5 日
+
+既有成功返回结构保持契约。extract_case_features 的 facts 为 list[str]，evidence 为带字符定位的对象列表，附加 text 和 notes。search(query) 默认 M1，可传 mode 与 top_k；M0 要求原始 text。错误遵守 schema.md 返回 {ok:false,error:...}。新增 SearchService.explain 提供独立扩展审计，用于空结果时仍显示过滤原因。详见 retrieval_experiment.md，供 C 联调核对。
+
+B 新增 scripts/run_retrieval.py、evaluate_retrieval.py、retrieval_agreement.py 及 tests/fixtures/b_* 合成样例，分别负责批量对照、指标、一致性和接口检查。未修改 A/C 的实现文件。requirements.txt 由 A 统一维护，已包含 Python 解释器版本注释及可选依赖说明。
