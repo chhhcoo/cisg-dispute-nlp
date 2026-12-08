@@ -27,8 +27,17 @@ def expand_query(tokens, top_k=5, threshold=0.75, *, model=None, domain_filter=T
     if top_k < 1 or not 0 <= threshold <= 1:
         raise ValueError("Invalid expansion parameters")
     domain = {w:g for g,words in (groups or DEFAULT_GROUPS).items() for w in words}
-    # C's TERMS may map terms to a string category. Other value shapes are ignored.
-    domain.update({w:g for w,g in TERMS.items() if isinstance(w,str) and isinstance(g,str)})
+    # C 的 TERMS 既可能是 dict（term->category），也可能是 list（"en | 中文"）。
+    # 两种形态都兼容，避免 M2/M3 因队友词典格式不同而崩溃。
+    if isinstance(TERMS, dict):
+        domain.update({w:g for w,g in TERMS.items() if isinstance(w,str) and isinstance(g,str)})
+    else:
+        for entry in TERMS or []:
+            if not isinstance(entry,str):
+                continue
+            parts=[p.strip() for p in entry.split("|",1)]
+            if len(parts)==2 and parts[0]:
+                domain.setdefault(parts[0].lower(),"domain")
     original, used, audit = set(tokens), set(), []
     for seed in dict.fromkeys(tokens):
         if seed not in domain or seed in PROTECTED:
