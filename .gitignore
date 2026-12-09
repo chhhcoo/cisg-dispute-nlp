@@ -33,3 +33,6 @@ desktop.ini
 
 # 日志
 *.log
+
+# 文档生成中间产物（正式 Word 成品在仓库外，不必入库）
+output/

@@ -93,3 +93,21 @@
 | 全库最终状态 | 125 条；facts 有 **90**、issues 有 **67**；`other` 87 / `goods_nonconformity` 33 / `late_delivery` 5 | `data/processed/cases.jsonl`，可用 `src.common.data_loader.case_stats()` 复现 |
 
 一句话结论：**解析层没有失败案例，问题集中在“法律语义抽取”层**——类型判别和事实/争点抽取需要人工审核，不宜直接当实验真值。课程报告建议把这一节放在“数据质量与局限”部分。
+
+## 八、C 补充案例入库核对（2026-12-08）
+
+C 提交的 8 条案例（`data/metadata/case_additions_C.jsonl`）按 `docs/case_contribution_guide.md` 的流程由 A 核对后入库，结果如下：
+
+| 检查项 | 结果 |
+| --- | --- |
+| schema 校验（13 字段、日期格式、枚举） | **8/8 通过**，0 条非法 |
+| 按 `case_id` 查重 | 8 条均为新 ID，与现有 125 条无冲突 |
+| 归一化案名查重 | 8 条案名均无匹配 |
+| 当事方关键词模糊查重（≥3 个实词重合） | 8 条均无命中 |
+| `dispute_id` 归并 | 已归一为 `DISPUTE-CISG-<编号>`；8 条分属 8 个新纠纷组，无错误归并 |
+| PDF / 原文逐字核验 | **未通过**：8 条 PDF 均不在 `data/raw/pdfs/`，cisg-online 官网访问需额外验证，`facts`/`issues`/`evidence` 无法逐字回原文核对 |
+| 处理方式 | 入库但在每条 `notes` 标注溯源限制，实验时按**低置信度**处理或排除 |
+
+入库后全库：**133 条**（A 125 + C 8），纠纷组 **117**，facts **98**、issues **74**，类型 `other` 88 / `goods_nonconformity` 33 / `late_delivery` 12；结构校验 **0 ERROR / 102 WARNING**。快照 `snapshots/v2_2026-12-08/`。
+
+**结论**：C 补充案例的格式和去重没问题，但证据链不完整——这 8 条只能作为"待核验补充数据"，不能当实验真值。若课程报告要计入这 8 条，必须注明"来源为 cisg-online 公开案例、原文未本地留存、未经逐字核验"。
