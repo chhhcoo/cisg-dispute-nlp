@@ -18,8 +18,8 @@ class BM25Index:
             if not isinstance(cid, str) or not cid or cid in seen:
                 raise ValueError("case_id must be unique nonempty strings")
             seen.add(cid)
-            if case.get("language") != "en":
-                continue
+            # Bilingual: index any case that has indexable facts/issues,
+            # regardless of language. Language remains a stored field only.
             fields = []
             for name in ("facts", "issues"):
                 values = case.get(name)
@@ -32,7 +32,7 @@ class BM25Index:
             self.cases.append(case)
             documents.append(words)
         if not documents:
-            raise ValueError("没有可索引的英文 facts/issues。请提供 A 的正式结构化 cases.jsonl。")
+            raise ValueError("没有可索引的 facts/issues（中英文均可）。请提供 A 的正式结构化 cases.jsonl。")
         self.counts = [Counter(d) for d in documents]
         self.lengths = [len(d) for d in documents]
         self.avgdl = sum(self.lengths) / len(documents)

@@ -37,39 +37,6 @@ st.markdown("""
     margin-bottom: 35px;
 }
 
-/* 功能选择卡片 */
-div.stButton > button {
-    width: 80%;
-    height: 40px;
-    min-height:40px;
-    padding:0;
-    margin: 0 auto;
-    border-radius: 100px;
-    border: 1px solid #d9e2ec;
-    background-color: rgba(211,211,211,0.1);
-    color: #243b53;
-    font-size: 30px !important;
-    font-weight: 1000 !important;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition: 0.2s;
-}
-
-div.stButton button p {
-    font-size: 20px !important;
-    font-weight: 500 !important;
-    color: #243b53 !important;
-    line-height: 1.2 !important;
-    margin:0;
-}
-
-div.stButton > button:hover {
-    border: 2px solid #4a90e2;
-    color: #2874c7;
-    background-color: #edf5ff;
-}
-
 /* 免责声明 */
 .disclaimer {
     text-align: center;
@@ -112,6 +79,46 @@ st.markdown(
 # 5. 功能选择界面
 # =========================
 
+# 大号胶囊样式只作用于首页这两个并排的功能按钮，
+# 不再全局命中所有按钮，避免子页面“开始分析”“提交审核”被挤成换行。
+st.markdown("""
+<style>
+div[data-testid="stHorizontalBlock"] div.stButton > button,
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button {
+    width: 90% !important;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    margin: 0 auto;
+    border-radius: 100px;
+    border: 1px solid #d9e2ec;
+    background-color: rgba(211,211,211,0.1);
+    color: #243b53;
+    font-size: 30px !important;
+    font-weight: 1000 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+div[data-testid="stHorizontalBlock"] div.stButton button p,
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] button p {
+    font-size: 20px !important;
+    font-weight: 500 !important;
+    color: #243b53 !important;
+    line-height: 1.2 !important;
+    margin: 0;
+    white-space: nowrap;
+}
+div[data-testid="stHorizontalBlock"] div.stButton > button:hover,
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button:hover {
+    border: 2px solid #4a90e2;
+    color: #2874c7;
+    background-color: #edf5ff;
+}
+</style>
+""", unsafe_allow_html=True)
+
 col1, col2 = st.columns([1,1],gap="small")
 
 with col1:
@@ -131,14 +138,14 @@ with col2:
 # =========================
 if st.session_state.current_page == "document":
 
-    from src.app.pages.document_page import render_document_page
+    from src.app.components.document_page import render_document_page
 
     render_document_page()
 
 
 elif st.session_state.current_page == "case":
 
-    from src.app.pages.case_page import render_case_page
+    from src.app.components.case_page import render_case_page
 
     render_case_page()
 

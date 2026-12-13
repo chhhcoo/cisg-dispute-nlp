@@ -17,8 +17,8 @@ def main():
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
     config=read_config(args.config)
-    if config["index"]["fields"]!=["facts","issues"] or config["index"]["language"]!="en":
-        parser.error("Only English facts/issues indexing is supported")
+    if config["index"]["fields"]!=["facts","issues"]:
+        parser.error("Only facts/issues indexing is supported")
     output=args.output or ROOT/config["index"]["path"]
     print(json.dumps(build_index(args.cases,output,**config["bm25"]),ensure_ascii=False))
 

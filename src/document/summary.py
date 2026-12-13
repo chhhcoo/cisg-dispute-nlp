@@ -17,6 +17,9 @@ from .preprocessing import (
 )
 
 _SENT_END_CHARS = ".!?。！？；;"
+# 中文标点后紧跟文字也应断句；英文标点仍需后接空白，避免小数/缩写误切
+_CN_END_CHARS = "。！？；"
+_EN_END_CHARS = ".!?;"
 _LOC_SEPARATOR = " · "
 
 
@@ -63,10 +66,13 @@ def _split_sentences(text):
         while buf:
             cut = None
             for i, char in enumerate(buf):
-                if char in _SENT_END_CHARS and (
-                    i == len(buf) - 1 or buf[i + 1].isspace()
-                ):
-                    cut = i
+                if char not in _SENT_END_CHARS:
+                    continue
+                if char in _CN_END_CHARS:
+                    cut = i  # 中文标点直接断句，不要求后接空白
+                    break
+                if i == len(buf) - 1 or buf[i + 1].isspace():
+                    cut = i  # 英文标点仍需后接空白
                     break
             if cut is None:
                 break

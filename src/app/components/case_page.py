@@ -44,7 +44,7 @@ def render_case_page():
     with st.container(border=True):
 
         case_text = st.text_area(
-            label="",
+            label="案情描述",
             placeholder="请输入新案例情况",
             height=220,
             label_visibility="collapsed",

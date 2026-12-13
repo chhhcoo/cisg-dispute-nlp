@@ -45,7 +45,19 @@ def _docx_paragraphs(path):
         from docx import Document
 
         doc = Document(str(path))
-        return [(p.text, (p.style.name if p.style else "")) for p in doc.paragraphs]
+        result = []
+        for p in doc.paragraphs:
+            style = p.style.name if p.style else ""
+            # 若样式未在 styles.xml 正式定义（如合成用例），python-docx 会读成
+            # Normal；此时回退到原始 pStyle val，与 OOXML 路径保持一致。
+            if style in ("Normal", ""):
+                ppr = p._p.pPr
+                if ppr is not None:
+                    pstyle = ppr.find(_W_NS + "pStyle")
+                    if pstyle is not None:
+                        style = pstyle.get(_W_NS + "val", "") or style
+            result.append((p.text, style))
+        return result
     except ImportError:
         pass
 
