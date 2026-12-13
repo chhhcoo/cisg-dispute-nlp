@@ -56,11 +56,6 @@ def test_query_cases_no_filter_returns_all():
     ]
 
 
-def test_query_cases_by_dispute_type():
-    rows = query_cases(dispute_type="goods_nonconformity", cases=SAMPLE)
-    assert [c["case_id"] for c in rows] == ["CISG-1"]
-
-
 def test_query_cases_by_year():
     rows = query_cases(year="2024", cases=SAMPLE)
     assert [c["case_id"] for c in rows] == ["CISG-2"]
@@ -78,13 +73,13 @@ def test_query_cases_keyword_matches_facts_and_name():
 
 def test_query_cases_all_filter_combined():
     rows = query_cases(
-        dispute_type="other", year="全部", jurisdiction="USA", keyword="forum", cases=SAMPLE
+        year="全部", jurisdiction="USA", keyword="forum", cases=SAMPLE
     )
     assert [c["case_id"] for c in rows] == ["CISG-3"]
 
 
 def test_query_cases_empty_result():
-    assert query_cases(dispute_type="late_delivery", jurisdiction="USA", cases=SAMPLE) == []
+    assert query_cases(jurisdiction="France", cases=SAMPLE) == []
 
 
 def test_search_cases_ranks_by_hits():
@@ -98,7 +93,7 @@ def test_library_stats():
     stats = get_library_stats(cases=SAMPLE)
     assert stats["total"] == 3
     assert stats["dispute_groups"] == 2
-    assert stats["by_dispute_type"]["goods_nonconformity"] == 1
+    assert "by_dispute_type" not in stats
     assert stats["by_year"]["2023"] == 1
     assert stats["with_facts"] == 2
     assert stats["with_issues"] == 2
@@ -106,7 +101,7 @@ def test_library_stats():
 
 def test_filter_options():
     options = get_filter_options(cases=SAMPLE)
-    assert options["dispute_types"] == ["goods_nonconformity", "late_delivery", "other"]
+    assert "dispute_types" not in options
     assert options["years"] == ["2023", "2024"]
     assert "USA" in options["jurisdictions"]
     assert "en" in options["languages"]

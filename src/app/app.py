@@ -131,6 +131,7 @@ with col2:
     if st.button("新案情分析", key="case_button",use_container_width=True):
         st.session_state.current_page = "case"
         st.session_state.case_analyzed = False
+        st.session_state.an_phase = "input"
         st.rerun()
         
 # =========================

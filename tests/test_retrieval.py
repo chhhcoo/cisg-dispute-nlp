@@ -25,7 +25,10 @@ class RetrievalTests(unittest.TestCase):
         self.assertTrue({"case_id","score","matched_terms","expansion_terms"}<=result[0].keys())
         self.assertEqual(service.search({"text":"zzzz","mode":"M0"}),[])
     def test_missing_model(self):
-        self.assertFalse(SearchService(BM25Index(cases())).search({"text":"defective","mode":"M2"})["ok"])
+        # 无词向量模型时回退到领域词典近义词扩展，扩展搜索仍可用（开箱即用）。
+        result=SearchService(BM25Index(cases())).search({"text":"defective","mode":"M2"})
+        self.assertIsInstance(result,list)
+        self.assertTrue(any(r["case_id"]=="CISG-TEST1" for r in result))
     def test_ablation(self):
         service=SearchService(BM25Index(cases()),Vectors())
         self.assertIn("banana",service.explain({"text":"defective","mode":"M2"})["results"][0]["expansion_terms"])

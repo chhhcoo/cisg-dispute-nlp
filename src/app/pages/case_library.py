@@ -2,6 +2,7 @@
 
 负责人：A（前端，调用 src.case_library 后端服务）。
 提供统计概览、条件筛选、自由文本检索、案例列表与详情查看。
+检索与展示不使用争议类型字段，页面不暴露该维度。
 """
 
 import streamlit as st
@@ -13,24 +14,19 @@ from src.case_library import (
     search_cases,
     get_case_detail,
     get_solutions_count,
-    DISPUTE_TYPE_LABELS,
 )
 
 
-def _type_label(value):
-    return DISPUTE_TYPE_LABELS.get(value, value or "未标注")
-
-
-st.set_page_config(page_title="案例库浏览", page_icon="📚", layout="wide")
+st.set_page_config(page_title="案例库浏览", layout="wide")
 
 st.markdown(
-    '<div class="main-title" style="font-size:26px;">📚 案例库浏览与历史查询</div>',
+    '<div class="main-title" style="font-size:26px;">案例库浏览与历史查询</div>',
     unsafe_allow_html=True,
 )
 
 st.caption(
     "数据来源：CISG-online 2023–2026 案例，已去重并按统一 schema 校验。"
-    "事实与争议焦点为原文抽取，须人工核验后用于实验。"
+    "事实与争议焦点为原文抽取。"
 )
 
 # =========================
@@ -46,19 +42,15 @@ c4.metric("含争点", stats["with_issues"])
 c5.metric("裁判措施", get_solutions_count())
 
 with st.expander("查看数据分布"):
-    col_a, col_b, col_c = st.columns(3)
+    col_a, col_b = st.columns(2)
     with col_a:
-        st.write("**按争议类型**")
-        for key, count in stats["by_dispute_type"].items():
-            st.write(f"- {_type_label(key)}：{count}")
-    with col_b:
         st.write("**按年份**")
         for key, count in stats["by_year"].items():
             st.write(f"- {key or '未标注'}：{count}")
-    with col_c:
+    with col_b:
         st.write("**主要管辖地区（前 10）**")
         for key, count in list(stats["by_jurisdiction"].items())[:10]:
-            st.write(f"- {key}：{count}")
+            st.write(f"- {key or '未标注'}：{count}")
 
 st.divider()
 
@@ -72,23 +64,17 @@ selected = []
 
 with tab_filter:
     with st.container(border=True):
-        fc1, fc2, fc3, fc4 = st.columns(4)
+        fc1, fc2, fc3 = st.columns(3)
         with fc1:
-            dispute_type = st.selectbox(
-                "争议类型", ["全部"] + options["dispute_types"],
-                format_func=lambda x: "全部" if x == "全部" else _type_label(x),
-                key="lib_dispute_type",
-            )
-        with fc2:
             year = st.selectbox(
                 "裁判年份", ["全部"] + options["years"], key="lib_year"
             )
-        with fc3:
+        with fc2:
             jurisdiction = st.selectbox(
                 "管辖地区", ["全部"] + options["jurisdictions"],
                 key="lib_jurisdiction",
             )
-        with fc4:
+        with fc3:
             language = st.selectbox(
                 "语言", ["全部"] + options["languages"], key="lib_language"
             )
@@ -99,7 +85,6 @@ with tab_filter:
         )
         if st.button("查询案例", key="lib_query", type="primary"):
             st.session_state.lib_result = query_cases(
-                dispute_type=dispute_type,
                 year=year,
                 jurisdiction=jurisdiction,
                 language=language,
@@ -133,7 +118,7 @@ else:
     st.subheader(f"查询结果：{len(selected)} 条")
     for case in selected:
         with st.expander(
-            f"{case.get('case_id', '')} ｜ {_type_label(case.get('dispute_type'))} ｜ "
+            f"{case.get('case_id', '')} ｜ "
             f"{case.get('decision_date') or '日期未标注'} ｜ "
             f"{case.get('case_name', '')[:70]}"
         ):
@@ -142,7 +127,6 @@ else:
                 st.warning("未找到该案例详情。")
                 continue
             st.write(f"**案件名称：** {detail.get('case_name', '')}")
-            st.write(f"**争议类型：** {detail.get('dispute_type_label', '')}")
             st.write(f"**管辖地区：** {detail.get('jurisdiction') or '未标注'}")
             st.write(f"**裁判日期：** {detail.get('decision_date') or '未标注'}")
             st.write(f"**语言：** {detail.get('language') or '未标注'}")
