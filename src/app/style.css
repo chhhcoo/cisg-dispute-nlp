@@ -1,0 +1,118 @@
+:root{--ink:#112f2b;--pine:#096558;--muted:#5a736d;--stroke:#dce5e0;--copper:#b36d34}
+html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp [data-testid=stMarkdownContainer],.stApp [data-testid=stHeading] *{
+  font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
+.stApp{background:#f4f7f5;color:var(--ink)}
+[data-testid="stHeader"]{background:transparent;height:0;pointer-events:none}
+[data-testid="stToolbar"],[data-testid=stSidebar],#MainMenu,footer,[data-testid=stDecoration]{display:none!important}
+[data-testid="stMainBlockContainer"]{max-width:1224px;padding:20px 40px 46px;margin:0 auto}
+.stApp [data-testid=stMarkdown] [data-testid=stMarkdownContainer]{margin-bottom:0}
+.stApp .st-key-entry,.stApp .st-key-examples,.stApp .st-key-docguide,.stApp .st-key-upload{height:100%}
+.stApp [data-testid=stColumn]:has(.st-key-entry,.st-key-examples,.st-key-docguide,.st-key-upload) :is([data-testid=stLayoutWrapper],[data-testid=stVerticalBlock]):has(.st-key-entry,.st-key-examples,.st-key-docguide,.st-key-upload){height:100%}
+.stApp [data-testid=stVerticalBlock]{gap:14px}
+.stApp div[data-testid=stElementContainer]:has(> div[data-testid=stMarkdown] style:only-child){display:none}
+.stApp [data-testid=stWidgetLabel] p{color:#294842;font-size:14px;font-weight:600}
+.stApp .stButton button,.stApp .stDownloadButton button{min-height:42px;font-weight:600;border-radius:10px;transition:.16s}
+.stApp button p{font-size:14px}
+.stApp button[kind=primary]{background:var(--pine);border-color:var(--pine);color:white;padding:0 22px;box-shadow:0 3px 7px #053f3217}
+.stApp button[kind=primary]:hover{background:#054e44;border-color:#054e44;box-shadow:0 4px 8px #063c3322}
+.stApp button[kind=secondary]{background:#fff;border-color:#d4ded9;color:#224940}
+.stApp button[kind=secondary]:hover{background:#edf5ef;border-color:#74a396;color:var(--pine)}
+.stApp .stTextArea textarea{font-size:16px;line-height:1.8;padding:14px 16px;color:#183631;background:#fafcfb}
+.stApp .stTextInput [data-baseweb=input],.stApp [data-baseweb=select]>div{background:#fff}
+.stApp [data-baseweb=textarea],.stApp [data-baseweb=input],.stApp [data-baseweb=select]>div{border-radius:10px;border-color:#d6e2dc}
+.stApp input::placeholder,.stApp textarea::placeholder{color:#82918d;opacity:1}
+.stApp .stSelectbox *, .stApp [data-baseweb=select] span {font-size:14px}
+.stApp [data-testid=stCaptionContainer] p{font-size:13px;color:var(--muted);line-height:1.65}
+.st-key-mast{margin-bottom:4px}
+.st-key-mast [data-testid=stHorizontalBlock]{align-items:center;gap:14px}
+.brand{display:flex;gap:11px;align-items:center;white-space:nowrap;height:48px;font-size:18px;color:#143d34;font-weight:700}
+.brand svg{background:#07594f;border-radius:12px;padding:6px;width:40px;height:40px}
+.brand strong{font:700 25px Georgia,serif;letter-spacing:1px}
+.brand span{font-size:16px;border-left:1px solid #c2d2ca;padding-left:13px}
+.st-key-mast [data-testid=stPageLink] a{border-radius:9px;min-height:42px;display:flex;justify-content:center;color:#48645e;font-weight:600;white-space:nowrap;padding:6px}
+.st-key-mast [data-testid=stPageLink] a:hover{background:#e6efeb;color:#0b6758}
+.st-key-mast [data-testid=stPageLink] p{font-size:15px;font-weight:600}
+.st-key-mast [data-testid=stPageLink] a[aria-current=page],.st-key-mast [data-testid=stPageLink] a[aria-current=true],.st-key-mast [data-testid=stPageLink] a[aria-disabled=true]{background:#daeae3;color:#075649}
+.hero{position:relative;border-radius:20px;background:linear-gradient(109deg,#0e3936 3%,#0d4d46 64%,#1b6159);overflow:hidden;padding:34px 38px 34px;color:white;isolation:isolate;margin:0 0 7px}
+.hero .art{position:absolute;right:0;top:0;height:100%;width:47%;z-index:-1;object-fit:cover}
+.hero .kicker{color:#f6c790;font:600 12px 'Segoe UI',sans-serif;letter-spacing:2.2px;line-height:20px}
+.hero h1{padding:0;margin:8px 0 9px;color:#fff;font-size:clamp(26px,2.6vw,36px);letter-spacing:1px;line-height:1.32;font-weight:680}
+.hero .desc{line-height:1.65;color:#d3e9e3;font-size:15px;max-width:65%}
+.stApp [data-testid=stVerticalBlockBorderWrapper],.stApp [data-testid=stVerticalBlock][style*="border: 1px"]{box-shadow:none}
+.stApp :is(.st-key-entry,.st-key-examples,.st-key-upload,.st-key-docguide,.st-key-filters,.st-key-focus,.st-key-libraryStats,.st-key-readout,.st-key-glossary),.stApp [class*="st-key-paper_"]{background:#fff;border-radius:16px;padding:23px 25px;border:1px solid var(--stroke);box-shadow:0 3px 7px #153b3205}
+.stApp .st-key-examples,.stApp .st-key-docguide{background:#fafcfb}
+.stApp .st-key-entry,.stApp .st-key-examples{min-height:340px}
+.stApp [class*="st-key-sample_"] button{width:100%;padding:11px 14px;justify-content:flex-start;text-align:left;min-height:58px}
+.stApp [class*="st-key-sample_"] button p{font-size:15px;font-weight:550}
+.stApp [class*="st-key-sample_"] button [data-testid=stIconMaterial]{color:#267565}
+.stApp [class*="st-key-sample_"] button:hover{transform:translateX(2px)}
+.stApp [data-testid=stFileUploaderDropzone]{background:#f8fbfa;min-height:169px;border:1.5px dashed #9dbdb1;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px}
+.stApp [data-testid=stFileUploaderDropzone]:hover{background:#f0f8f5;border-color:var(--pine)}
+.stApp [data-testid=stFileUploaderDropzone]>span{position:static;align-self:center}
+.stApp [data-testid=stFileUploaderDropzoneInstructions]{position:static;flex:none;margin:0;padding:0;text-align:center;display:block}
+.stApp [data-testid=stFileUploaderDropzoneInstructions]>div{display:none}
+.stApp [data-testid=stFileUploaderDropzoneInstructions]::after{content:"或将 PDF、DOCX 拖到此处，最大 50 MB";font-size:14px;color:var(--muted);line-height:1.7}
+.stApp [data-testid=stFileUploaderDropzone] button p{font-size:0}
+.stApp [data-testid=stFileUploaderDropzone] button p::after{content:"选择文件";font-size:14px;margin-left:5px}
+.part{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.part h2{font-size:19px;font-weight:680;color:#183f36;line-height:1.45;margin:0;padding:0}
+.part small,.aside{font-size:13px;line-height:1.6;color:var(--muted)}
+.intro{font-size:14px;color:var(--muted);line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.tag{white-space:normal;overflow-wrap:anywhere;font-size:14px;font-weight:550;color:#145e50;background:#e8f4ee;padding:5px 11px;border-radius:7px}
+.tag.dim{background:#edf1f4;color:#485f70}
+.tag.warm{background:#fff2e2;color:#914e1c}
+.keyrow{display:flex;gap:16px;align-items:baseline;margin:0}
+.keyrow b{flex:none;width:72px;color:#647971;font-weight:500;font-size:14px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.counts>div{border-left:1px solid #dae7e0;padding-left:28px}
+.counts>div:first-child{padding-left:0;border:none}
+.counts big{font-size:30px;font-weight:650;color:#124e43;line-height:1.15;font-variant-numeric:tabular-nums}
+.counts span{font-size:14px;color:var(--muted);display:block;margin-bottom:7px}
+.itemTitle{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.itemTitle h3{font-size:19px;font-weight:650;color:#163f37;line-height:1.52;margin:0;padding:0}
+.itemTitle .rank{color:#a3632d;font-family:Georgia,serif;font-size:21px;padding-right:10px}
+.itemTitle .points{font-size:14px;color:var(--pine);white-space:nowrap;line-height:28px;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px;margin-top:5px;line-height:1.7}
+.bodyCopy{font-size:15px;line-height:1.85;margin:7px 0 0;color:#25483e;overflow-wrap:anywhere}
+.quote{border-left:3px solid #b9d1c7;padding:2px 15px;margin:9px 0 14px;white-space:pre-wrap;color:#314c45;font:16px/1.8 Georgia,"Microsoft YaHei",serif;overflow-wrap:anywhere}
+.source{font-size:13px;color:#5d726b;line-height:1.6;font-weight:600}
+.source a{color:var(--pine)}
+.guide{padding:10px 0 16px;border-bottom:1px solid #e4ece7;display:flex;gap:14px;align-items:baseline;line-height:1.6}
+.guide:last-child{border:none;padding-bottom:3px}
+.guide b{font-size:16px}
+.guide>span{font:italic bold 18px Georgia,serif;color:#ae6b34}
+.guide p{font-size:14px;color:var(--muted);margin:4px 0 0}
+.note{font-size:14px;color:#835025;line-height:1.65;padding:11px 14px;background:#fff5e8;border-radius:9px}
+.stApp [data-testid=stExpander] details{border:1px solid var(--stroke);background:#fff;border-radius:11px}
+.stApp [data-testid=stExpander] summary p{font-weight:550;color:#35584e;font-size:14px}
+.stApp [data-testid=stTabs] button p{font-size:16px;font-weight:600}
+.stApp [data-testid=stTabs] [role=tablist]{gap:24px}
+.stApp [data-testid=stTabs] [role=tabpanel]{padding-top:16px}
+.foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--stroke);color:#63786f;font-size:12px;line-height:1.8;padding:15px 0;margin-top:10px}
+@media(max-width:800px){
+ [data-testid=stMainBlockContainer]{padding:12px 16px 28px}
+ .st-key-mast [data-testid=stHorizontalBlock]{flex-wrap:wrap;gap:4px}
+ .st-key-mast [data-testid=stColumn]:first-child{flex:1 1 100%;width:100%}
+ .st-key-mast [data-testid=stColumn]:not(:first-child){flex:1 1 28%!important;width:30%!important;min-width:0!important}
+ .st-key-mast [data-testid=stPageLink] p{font-size:14px}
+ .brand{gap:8px}
+ .brand strong{font-size:21px}
+ .brand svg{width:34px;height:34px}
+ .brand span{font-size:clamp(12px,3.65vw,16px);padding-left:9px;white-space:normal}
+ .hero{padding:23px;border-radius:15px}
+ .hero .desc{max-width:100%;font-size:14px}
+ .hero .art{opacity:.24;width:70%;right:-70px}
+ .counts{grid-template-columns:1fr 1fr}
+ .counts>div{border:none;padding:0}
+ .keyrow{gap:5px}
+ .stApp [class*="st-key-paper_"],.stApp :is(.st-key-entry,.st-key-examples,.st-key-filters,.st-key-upload,.st-key-docguide){padding:17px;min-height:auto}
+ .stApp [data-testid=stTabs] [role=tablist]{gap:10px}
+ .part{align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+ .stApp .st-key-entry [data-testid=stHorizontalBlock]{gap:9px}
+ .stApp .st-key-entry [data-testid=stColumn]:not(:first-child){flex:1 1 38%!important;min-width:0!important}
+ .stApp .st-key-entry [data-testid=stColumn]:first-child{flex:1 1 100%!important}
+ .stApp .st-key-entry button[kind=primary]{padding:0 9px}
+ .stApp [data-testid=stTabs] button p{font-size:14px}
+ .itemTitle{gap:5px;flex-wrap:wrap}
+}

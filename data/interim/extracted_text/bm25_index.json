@@ -1,6 +1,6 @@
 {
   "format": "b-bm25-v1",
-  "source_sha256": "ee3d5c2c04581b22354fde445abf0461a71f809054bd945f7b57822514f827bf",
+  "source_sha256": "a234c21779c1f6eda2a157929beb765a04e0e1c7b1272e7944255aef185d3590",
   "bm25": {
     "k1": 1.5,
     "b": 0.75

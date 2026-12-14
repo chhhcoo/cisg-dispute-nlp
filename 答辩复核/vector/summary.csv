@@ -1,0 +1,9 @@
+﻿experiment,method,n,hits,hit_at_5,mrr_at_5,queries_with_expansion
+grouped,M0,25,14,0.56,0.456667,0
+grouped,M1,25,8,0.32,0.241333,0
+grouped,M2,25,7,0.28,0.233333,13
+grouped,M3,25,8,0.32,0.241333,3
+fixed_060,M0,25,14,0.56,0.456667,0
+fixed_060,M1,25,8,0.32,0.241333,0
+fixed_060,M2,25,7,0.28,0.233333,13
+fixed_060,M3,25,8,0.32,0.241333,3

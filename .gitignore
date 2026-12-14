@@ -16,6 +16,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+data/review/review_records.jsonl
 .mypy_cache/
 
 # 配置文件中的本地路径 / 密钥
@@ -33,11 +35,11 @@ desktop.ini
 .idea/
 *.swp
 
-# 数据备份文件（本地回滚用，不入库）
-*.bak
-
 # 日志
 *.log
 
 # 文档生成中间产物（正式 Word 成品在仓库外，不必入库）
 output/
+
+答辩复核/rerun*/
+*.local.env

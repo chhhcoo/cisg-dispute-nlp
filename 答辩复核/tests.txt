@@ -1,0 +1,4 @@
+﻿python -B -m pytest -q -p no:cacheprovider
+.......................................................................  [100%]
+71 passed, 1 warning in 5.45s
+Warning: jieba / pkg_resources DeprecationWarning.

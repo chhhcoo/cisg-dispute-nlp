@@ -8,7 +8,6 @@ from pathlib import Path
 from difflib import SequenceMatcher
 
 from src.reasoning.condition_checker import check_conditions
-from src.reasoning.zh_localize import localize_solutions
 # =================================
 # 1. 确定项目根目录和措施库路径
 # =================================
@@ -215,7 +214,7 @@ def build_solution(retrieved_cases, case_features):
     # 第三步：读取已核验措施
     # ---------------------------------
 
-    all_solutions = localize_solutions(load_solutions())
+    all_solutions = load_solutions()
 
     # 只保留检索案例对应的措施
     retrieved_solutions = [
@@ -336,10 +335,8 @@ def build_solution(retrieved_cases, case_features):
         # 来源历史措施编号
             "source_remedy_id": item["remedy_id"],
             "remedy_text": item["remedy_text"],
-            "remedy_text_en": item.get("remedy_text_en", ""),
 
             "condition": item["condition"],
-            "condition_en": item.get("condition_en", ""),
 
             "source": item["source"],
             "evidence": item["evidence"],
@@ -367,27 +364,9 @@ def build_solution(retrieved_cases, case_features):
         )
 
     if not final_results:
-        # 不返回空：给出可解释的诊断，说明为何没有方案以及下一步建议。
-        # kind="diagnostic" 供前端区分渲染，避免页面出现空白。
-        matched_ids = ", ".join(sorted(retrieved_case_ids)[:5]) or "无"
-        final_results = [{
-            "kind": "diagnostic",
-            "candidate_id": "DIAG-0",
-            "remedy_text": (
-                "当前检索到的历史案例尚未登记可复用的已核验裁判措施，"
-                "因此无法给出具体的候选方案。"
-            ),
-            "condition": "—",
-            "source": matched_ids,
-            "evidence": "",
-            "status": "unavailable",
-            "note": (
-                "本次命中的案例编号：" + matched_ids + "。"
-                "这些案例在措施库(solutions.jsonl)中没有 status=verified 的记录，"
-                "或已登记措施经条件判断后不适用。"
-                "建议：补充这些案例的原文与裁判措施并核验后，"
-                "系统即可自动生成候选方案；也可改用「BM25扩展搜索」召回更多相关案例。"
-            ),
-        }]
+
+        print(
+            "目前无法形成完整方案，需要补充案例或事实。"
+        )
 
     return final_results

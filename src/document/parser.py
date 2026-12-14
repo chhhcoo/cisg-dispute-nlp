@@ -5,10 +5,10 @@ PDF 优先用 PyMuPDF，未安装时回退 pypdf；DOCX 优先用 python-docx，
 保留原文与章节结构，统一交给 preprocessing 清洗 / 切分。
 """
 
-from pathlib import Path
 import importlib.util
 import xml.etree.ElementTree as ET
 import zipfile
+from pathlib import Path
 
 from .preprocessing import clean_text, split_sections
 
@@ -43,10 +43,13 @@ def _docx_paragraphs(path):
     """读取 DOCX 段落，返回 [(文本, 样式名), ...]。"""
     try:
         from docx import Document
+        from docx.text.paragraph import Paragraph
 
         doc = Document(str(path))
         result = []
-        for p in doc.paragraphs:
+        # 按 XML 正文顺序读取表格内的段落，保留夹在两段文字间的案情和证据。
+        for element in doc.element.body.iter(_W_NS + "p"):
+            p = Paragraph(element, doc)
             style = p.style.name if p.style else ""
             # 若样式未在 styles.xml 正式定义（如合成用例），python-docx 会读成
             # Normal；此时回退到原始 pStyle val，与 OOXML 路径保持一致。
@@ -125,9 +128,7 @@ def parse_document(path):
     ext = path.suffix.lower()
     if ext == ".pdf":
         backend, pages = _read_pdf(path)
-        raw = "\n".join(
-            "--- PAGE %d ---\n%s" % (i, text) for i, text in enumerate(pages, 1)
-        )
+        raw = "\n".join("--- PAGE %d ---\n%s" % (i, text) for i, text in enumerate(pages, 1))
         text = clean_text(raw)
         sections = split_sections(text)
     elif ext == ".docx":

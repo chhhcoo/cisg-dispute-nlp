@@ -10,19 +10,64 @@ _PAGE_MARKER_RE = re.compile(r"^---\s*PAGE\s*(\d+)\s*---$", re.I | re.M)
 _MARKDOWN_HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*$")
 _CN_NUM = "零一二三四五六七八九十百千两"
 _NUM_PREFIX_RE = re.compile(
-    r"^\s*(?:第[" + _CN_NUM + r"\d]+[章节篇部]|["
-    + _CN_NUM + r"]+[、.]|\(?\d+(?:\.\d+)*[.)、]?)\s*(.+?)\s*$"
+    r"^\s*(?:第["
+    + _CN_NUM
+    + r"\d]+[章节篇部]|["
+    + _CN_NUM
+    + r"]+[、.]|\(?\d+(?:\.\d+)*[.)、]?)\s*(.+?)\s*$"
 )
 _EN_HEADINGS = {
-    "ABSTRACT", "INTRODUCTION", "BACKGROUND", "SUMMARY", "CONCLUSION",
-    "FACTS", "PROCEDURE", "PARTIES", "ISSUES", "ISSUE", "DISPUTE",
-    "ANALYSIS", "REASONING", "JUDGMENT", "DECISION", "AWARD", "HOLDING",
-    "HEADNOTE", "OPINION", "COMMENT", "TERMS", "REMEDY", "REMEDIES",
+    "ABSTRACT",
+    "INTRODUCTION",
+    "BACKGROUND",
+    "SUMMARY",
+    "CONCLUSION",
+    "FACTS",
+    "PROCEDURE",
+    "PARTIES",
+    "ISSUES",
+    "ISSUE",
+    "DISPUTE",
+    "ANALYSIS",
+    "REASONING",
+    "JUDGMENT",
+    "DECISION",
+    "AWARD",
+    "HOLDING",
+    "HEADNOTE",
+    "OPINION",
+    "COMMENT",
+    "TERMS",
+    "REMEDY",
+    "REMEDIES",
 }
 _CN_HEADING_KEYWORDS = (
-    "摘要", "引言", "绪论", "背景", "案情", "事实", "程序", "当事人", "争议焦点",
-    "争议", "焦点", "分析", "裁判理由", "理由", "判决", "裁决", "结论", "救济",
-    "适用法", "法律适用", "合同", "货物", "交付", "付款", "通知", "解除",
+    "摘要",
+    "引言",
+    "绪论",
+    "背景",
+    "案情",
+    "事实",
+    "程序",
+    "当事人",
+    "争议焦点",
+    "争议",
+    "焦点",
+    "分析",
+    "裁判理由",
+    "理由",
+    "判决",
+    "裁决",
+    "结论",
+    "救济",
+    "适用法",
+    "法律适用",
+    "合同",
+    "货物",
+    "交付",
+    "付款",
+    "通知",
+    "解除",
 )
 _SENT_END_CHARS = ".!?。！？；;"
 
@@ -70,7 +115,18 @@ def _is_heading_line(line):
         return False
     if core.upper() in _EN_HEADINGS:
         return True
-    if any(core == key or core.startswith(key) for key in _CN_HEADING_KEYWORDS):
+    if (
+        len(core) <= 32
+        and re.match(r"^(?:第[" + _CN_NUM + r"\d]+[章节篇部]|[" + _CN_NUM + r"]+[、.])", text)
+        and not re.search(r"[,，。；]", core)
+    ):
+        return True
+    if core in _CN_HEADING_KEYWORDS or (
+        len(core) <= 18
+        and any(
+            core.endswith(key) for key in ("背景", "争议焦点", "裁判理由", "法律分析", "基本事实")
+        )
+    ):
         return True
     # 全大写短行，如 "CHAPTER 1  FACTS"
     if re.fullmatch(r"[A-Z][A-Z\s&/\-]{2,60}", core):

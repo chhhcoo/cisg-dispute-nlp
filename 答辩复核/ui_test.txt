@@ -1,0 +1,6 @@
+﻿['清空', '开始分析', '分批交货与拒付货款', '设备缺陷与更换请求', '出口许可与不可抗力']
+0 CISG-4973 5 4 ['unknown', 'unknown', 'unknown', 'unknown']
+2 CISG-1405 5 0 []
+document ['分析文档', '试读示例文档', '清除分析结果'] ['摘要原文语种']
+document OK, keywords 18
+Passed

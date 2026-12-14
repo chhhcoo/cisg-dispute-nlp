@@ -1,0 +1,9 @@
+# 网页使用的依赖。M2/M3 还需要在配置路径放置英文词向量。
+streamlit==1.68.0
+PyYAML>=6
+pypdf>=4
+python-docx>=1.1
+jieba==0.42.1
+setuptools>=70,<81
+gensim>=4.4,<5
+requests>=2.31,<3

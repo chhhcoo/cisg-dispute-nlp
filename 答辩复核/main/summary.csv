@@ -1,0 +1,9 @@
+﻿task,method,n,hits,hit_at_5,no_results,mrr_at_5
+EN_dispute_sibling,M0,25,14,0.56,0,0.456667
+EN_dispute_sibling,M1,25,8,0.32,0,0.241333
+EN_dispute_sibling,direct,25,11,0.44,4,0.366667
+EN_dispute_sibling,aligned,25,11,0.44,4,0.366667
+ZH_title_to_EN,M0,101,1,0.009901,29,0.002475
+ZH_title_to_EN,M1,101,1,0.009901,44,0.002475
+ZH_title_to_EN,direct,101,60,0.594059,15,0.522937
+ZH_title_to_EN,aligned,101,61,0.60396,15,0.515512

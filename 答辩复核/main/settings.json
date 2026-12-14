@@ -1,0 +1,39 @@
+{
+  "python": "3.11.17",
+  "top_k": 5,
+  "k1": 1.5,
+  "b": 0.75,
+  "related_weight": 0.3,
+  "raw_index": 107,
+  "concept_index": 92,
+  "ranking_is_deterministic": true,
+  "title_targets_not_in_concept_index": [
+    "CISG-6381",
+    "CISG-6878",
+    "CISG-6901",
+    "CISG-6903",
+    "CISG-6987",
+    "CISG-6990",
+    "CISG-7020",
+    "CISG-7191",
+    "CISG-7294",
+    "CISG-7347",
+    "CISG-7500",
+    "CISG-7615",
+    "CISG-7779",
+    "CISG-8109"
+  ],
+  "multi_record_english_groups": 11,
+  "sha256": {
+    "data/processed/cases.jsonl": "a234c21779c1f6eda2a157929beb765a04e0e1c7b1272e7944255aef185d3590",
+    "data/interim/extracted_text/bm25_index.json": "20a546642c76c58f8da9177c5d90010b2da5a809925f98e1c228c6d089023e80",
+    "src/case_library/reading.py": "4223e6e8d5574699961f2f2a61a72b83dff167934c9436d209b8981e5fc1c306",
+    "src/extraction/terms.py": "b5bf112660dc0c2b2e6a5af9a4f16e539c78f0069c8fd1af06fa20b3ad373064",
+    "src/extraction/case_features.py": "5b0fcb38b81c80f2557ca9c1e56dc79e585340bf65ea213a1c27117ed2476370",
+    "src/retrieval/tokenizer.py": "fcb193d4d3dfdc9a294a9fce3f084be402fa34907bb0228749f273157e56a771",
+    "src/retrieval/bm25_search.py": "834464bed9d4c67f9c8de39bb7d8fa4def42988a8af8f3e41093d7efdea1e84c",
+    "src/retrieval/search_service.py": "49ecdf5473470d2e1d55a9a8c7c94c1f26d9e837bef1fc50395e84adcc7c1ca0",
+    "src/retrieval/aligned.py": "e77464a35a1451deae90587674823ec6fbc911b72d167b3f9154034a8b5d930d",
+    "config/retrieval.yaml": "63caabbdf607cf7e2fd6c95cca2586e4aef1d53fdd4f6ca4eb1b87a38f654176"
+  }
+}

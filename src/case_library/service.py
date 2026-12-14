@@ -5,14 +5,11 @@
 
 主要接口：
     get_library()              加载全部案例（带进程内缓存）
-    query_cases(...)           按年份/管辖/语言/关键词组合筛选
+    query_cases(...)           按争议类型/年份/管辖/语言/关键词组合筛选
     search_cases(...)          自由文本检索（在编号、名称、事实、争点中匹配）
     get_case_detail(case_id)   单条案例详情，并附带关联的历史措施
-    get_library_stats()        统计摘要（总数、年份/管辖分布等）
+    get_library_stats()        统计摘要（总数、类型/年份/管辖分布等）
     get_filter_options()       供前端下拉框使用的可选项
-
-说明：案例检索与展示不使用争议类型字段；争议类型不参与任何召回或排序，
-      因此本模块不对外暴露该维度，避免误以为检索依赖人工分类。
 """
 
 from collections import Counter
@@ -25,6 +22,12 @@ from ..common.data_loader import load_cases, load_solutions
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CASES_PATH = PROJECT_ROOT / "data" / "processed" / "cases.jsonl"
 SOLUTIONS_PATH = PROJECT_ROOT / "data" / "processed" / "solutions.jsonl"
+
+DISPUTE_TYPE_LABELS = {
+    "goods_nonconformity": "货物不符",
+    "late_delivery": "迟延交货",
+    "other": "其他",
+}
 
 
 @lru_cache(maxsize=1)
@@ -63,6 +66,7 @@ def _text_of(case):
 
 
 def query_cases(
+    dispute_type=None,
     year=None,
     jurisdiction=None,
     language=None,
@@ -79,6 +83,8 @@ def query_cases(
 
     result = []
     for case in records:
+        if dispute_type and dispute_type != "全部" and case.get("dispute_type") != dispute_type:
+            continue
         if year and year != "全部" and _year_of(case) != str(year):
             continue
         if jurisdiction and jurisdiction != "全部" and case.get("jurisdiction") != jurisdiction:
@@ -115,16 +121,20 @@ def get_case_detail(case_id):
             ]
             detail = dict(case)
             detail["solutions"] = solutions
+            detail["dispute_type_label"] = DISPUTE_TYPE_LABELS.get(
+                case.get("dispute_type"), case.get("dispute_type", "")
+            )
             detail["year"] = _year_of(case)
             return detail
     return None
 
 
 def get_library_stats(cases=None):
-    """返回统计摘要：总数、年份/管辖分布、有无事实与争点的数量。"""
+    """返回统计摘要：总数、类型/年份/管辖分布、有无事实与争点的数量。"""
     records = list(cases if cases is not None else get_library())
     return {
         "total": len(records),
+        "by_dispute_type": dict(Counter(r.get("dispute_type") for r in records)),
         "by_year": dict(sorted(Counter(_year_of(r) for r in records).items())),
         "by_jurisdiction": dict(
             Counter(r.get("jurisdiction") for r in records).most_common()
@@ -136,14 +146,16 @@ def get_library_stats(cases=None):
 
 
 def get_filter_options(cases=None):
-    """返回前端下拉框选项：年份、管辖、语言。"""
+    """返回前端下拉框选项：争议类型、年份、管辖、语言。"""
     records = list(cases if cases is not None else get_library())
+    types = sorted({r.get("dispute_type") for r in records if r.get("dispute_type")})
     years = sorted({_year_of(r) for r in records if _year_of(r)})
     jurisdictions = sorted(
         {r.get("jurisdiction") for r in records if r.get("jurisdiction")}
     )
     languages = sorted({r.get("language") for r in records if r.get("language")})
     return {
+        "dispute_types": types,
         "years": years,
         "jurisdictions": jurisdictions,
         "languages": languages,

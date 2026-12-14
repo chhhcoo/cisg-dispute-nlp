@@ -5,7 +5,9 @@
 """
 
 import math
-from collections import Counter
+import re
+from collections import Counter, defaultdict, deque
+from heapq import nlargest
 
 from .keywords import _tokenize
 from .preprocessing import (
@@ -16,10 +18,6 @@ from .preprocessing import (
     split_sections,
 )
 
-_SENT_END_CHARS = ".!?。！？；;"
-# 中文标点后紧跟文字也应断句；英文标点仍需后接空白，避免小数/缩写误切
-_CN_END_CHARS = "。！？；"
-_EN_END_CHARS = ".!?;"
 _LOC_SEPARATOR = " · "
 
 
@@ -39,6 +37,10 @@ def _emit_sentence(sentence, page, section, out):
 def _split_sentences(text):
     """按句末标点切句，同时跟踪页码与章节，供 source_loc 使用。"""
     out = []
+    # Art. 39、公司后缀、缩写地名等不构成独立句子。
+    abbreviation = re.compile(
+        r"(?:\b(?:arts?|sec|nos?|para|vs?|ltd|inc|co|mr|mrs|dr)|(?:\b[a-z]\.)+[a-z])\.$", re.I
+    )
     page, section, buf = None, "全文", ""
 
     def flush():
@@ -62,71 +64,77 @@ def _split_sentences(text):
             section = _strip_heading_prefix(line) or "全文"
             continue
 
-        buf = (buf + " " + line).strip() if buf else line
-        while buf:
-            cut = None
-            for i, char in enumerate(buf):
-                if char not in _SENT_END_CHARS:
-                    continue
-                if char in _CN_END_CHARS:
-                    cut = i  # 中文标点直接断句，不要求后接空白
-                    break
-                if i == len(buf) - 1 or buf[i + 1].isspace():
-                    cut = i  # 英文标点仍需后接空白
-                    break
-            if cut is None:
-                break
-            _emit_sentence(buf[: cut + 1], page, section, out)
-            buf = buf[cut + 1 :].strip()
+        # 逐行线性扫描；保留 PDF 换行处未结束的句子。
+        begin = 0
+        for match in re.finditer(r"[。！？；؟]|[.!?;](?=\s|$)", line):
+            end = match.end()
+            if match.group() == "." and abbreviation.search(line[max(0, end - 16) : end]):
+                continue
+            fragment = line[begin:end].strip()
+            buf = (buf + " " + fragment).strip() if buf else fragment
+            flush()
+            begin = end
+        tail = line[begin:].strip()
+        if tail:
+            buf = (buf + " " + tail).strip() if buf else tail
     flush()
     return out
 
 
-def _cosine(left, right):
-    common = set(left) & set(right)
-    if not common:
-        return 0.0
-    dot = sum(left[t] * right[t] for t in common)
-    norm_l = math.sqrt(sum(v * v for v in left.values()))
-    norm_r = math.sqrt(sum(v * v for v in right.values()))
-    return dot / (norm_l * norm_r) if norm_l and norm_r else 0.0
-
-
 def _textrank_scores(sentences):
-    tokens = [Counter(_tokenize(item["sentence"])) for item in sentences]
+    """短文使用完整相似度图，长文仅保留共享词项的近邻，避免建立稠密方阵。"""
     n = len(sentences)
-    sim = [[0.0] * n for _ in range(n)]
-    for i in range(n):
-        for j in range(i + 1, n):
-            value = _cosine(tokens[i], tokens[j])
-            sim[i][j] = sim[j][i] = value
-
-    try:
-        import networkx as nx
-
-        graph = nx.Graph()
-        graph.add_nodes_from(range(n))
-        for i in range(n):
-            for j in range(i + 1, n):
-                if sim[i][j] > 0:
-                    graph.add_edge(i, j, weight=sim[i][j])
-        pagerank = nx.pagerank(graph, alpha=0.85, weight="weight")
-        return [pagerank[i] for i in range(n)]
-    except Exception:
-        pass
-
-    # 回退：纯 Python 幂迭代
-    scores = [1.0] * n
+    if n < 2:
+        return [1.0] * n
+    tokens = [Counter(_tokenize(s["sentence"])) for s in sentences]
+    norms = [math.sqrt(sum(v * v for v in row.values())) or 1.0 for row in tokens]
+    links = [{} for _ in sentences]
+    postings = defaultdict(lambda: deque(maxlen=32 if n > 160 else None))
+    for i, row in enumerate(tokens):
+        products = Counter()
+        for term, freq in row.items():
+            for j, other in postings[term]:
+                products[j] += freq * other
+            postings[term].append((i, freq))
+        pairs = ((weight / (norms[i] * norms[j]), j) for j, weight in products.items())
+        for value, j in nlargest(12, pairs) if n > 160 else pairs:
+            links[i][j] = links[j][i] = value
+    # 对称加权图上的 PageRank。无边节点的分数均摊给所有句子。
+    sums = [sum(row.values()) for row in links]
+    scores = [1.0 / n] * n
     for _ in range(60):
-        updated = []
-        for i in range(n):
-            total = sum(sim[i][j] * scores[j] for j in range(n))
-            denom = sum(sim[i])
-            updated.append(0.15 + (0.85 * total / denom if denom else 0.0))
-        if max(abs(updated[i] - scores[i]) for i in range(n)) < 1e-6:
+        missing = sum(scores[i] for i, total in enumerate(sums) if not total)
+        updated = [(0.15 + 0.85 * missing) / n] * n
+        for i, row in enumerate(links):
+            if row:
+                amount = 0.85 * scores[i] / sums[i]
+                for j, value in row.items():
+                    updated[j] += amount * value
+        if sum(abs(a - b) for a, b in zip(scores, updated)) < 1e-6:
             return updated
         scores = updated
     return scores
+
+
+def grouped_summary(text, language, ratio=0.2, limit=18):
+    """展示层按语种独立抽句，每组至少保留一句，重复页眉只出现一次。"""
+    groups = defaultdict(list)
+    seen = set()
+    for item in _split_sentences(text):
+        sentence = item["sentence"]
+        key = "".join(sentence.casefold().split())
+        if key in seen or not any(c.isalpha() for c in sentence):
+            continue
+        seen.add(key)
+        lang = language(sentence)
+        groups[lang].append({**item, "language": lang})
+    selected = []
+    for group in groups.values():
+        keep = min(limit, max(1, math.ceil(len(group) * ratio)))
+        scores = _textrank_scores(group)
+        ranked = sorted(range(len(group)), key=lambda i: (-scores[i], i))[:keep]
+        selected.extend(group[i] for i in sorted(ranked))
+    return selected
 
 
 def summarize(text, ratio=0.2):

@@ -8,7 +8,7 @@ from src.retrieval.tokenizer import tokenize
 
 
 class BM25Index:
-    def __init__(self, cases, k1=1.5, b=0.75):
+    def __init__(self, cases, k1=1.5, b=0.75, *, analyzer=tokenize):
         if k1 <= 0 or not 0 <= b <= 1:
             raise ValueError("Invalid k1 or b")
         self.k1, self.b, self.cases, documents = k1, b, [], []
@@ -26,7 +26,7 @@ class BM25Index:
                 if not isinstance(values, list) or any(not isinstance(v, str) for v in values):
                     raise ValueError(f"{cid}: {name} must be list[str]")
                 fields.extend(values)
-            words = tokenize(" ".join(fields))
+            words = analyzer("\n".join(fields))
             if not words:
                 continue
             self.cases.append(case)

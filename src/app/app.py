@@ -1,162 +1,42 @@
-"""Streamlit 入口。负责人：C
+"""在仓库根目录执行 python -m streamlit run src/app/app.py。"""
 
-启动：streamlit run src/app/app.py
-两个入口：文档分析页 / 新案情分析页。
-"""
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-# =========================
-# 1. 页面基本配置
-# =========================
+HERE = Path(__file__).resolve().parent
+if str(HERE.parents[1]) not in sys.path:
+    sys.path.insert(0, str(HERE.parents[1]))
+
+from src.app.components.case_page import render_case_page
+from src.app.components.document_page import render_document_page
+from src.app.components.ui import html
+from src.app.pages.case_library import render_library
 
 st.set_page_config(
-    page_title="CISG 国际贸易纠纷 NLP 辅助分析系统",
-    page_icon="⚖️",
-    layout="wide"
+    page_title="国际货物买卖纠纷辅助分析系统",
+    page_icon="⚖",
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
-
-# =========================
-# 2. CSS 页面样式
-# =========================
-
-st.markdown("""
-<style>
-
-/* 页面整体 */
-.stApp {
-    background-color: #f5f7fa;
-}
-
-/* 主标题 */
-.main-title {
-    text-align: center;
-    font-size: 32px;
-    font-weight: bold;
-    color: #243b53;
-    margin-top: 15px;
-    margin-bottom: 35px;
-}
-
-/* 免责声明 */
-.disclaimer {
-    text-align: center;
-    color: #9099a5;
-    font-size: 13px;
-    border-top: 1px solid #e1e7ef;
-    padding-top: 18px;
-    margin-top: 50px;
-}
-
-/* 隐藏 Streamlit 默认页脚 */
-footer {
-    visibility: hidden;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
-# =========================
-# 3. 初始化页面状态
-# =========================
-
-if "current_page" not in st.session_state:
-    st.session_state.current_page = None
-
-# =========================
-# 4. 系统标题
-# =========================
-
-st.markdown(
-    '<div class="main-title">'
-    'CISG 国际贸易纠纷 NLP 辅助分析系统'
-    '</div>',
-    unsafe_allow_html=True
+st.html(HERE / "style.css")
+pages = [
+    st.Page(render_case_page, title="新案情分析", default=True),
+    st.Page(render_document_page, title="专业文档分析", url_path="documents"),
+    st.Page(render_library, title="案例库", url_path="library"),
+]
+page = st.navigation(pages, position="hidden")
+with st.container(key="mast"):
+    cols = st.columns([5.8, 1.6, 1.8, 1.15], vertical_alignment="center")
+    with cols[0]:
+        html("""<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="#ffedd1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+        <path d="M16 4v22M10 27h12M5 10l11-3 11 3M7 10l-5 10h10L7 10zm18 0-5 10h10l-5-10zM2 20q5 6 10 0m8 0q5 6 10 0"/>
+        <circle cx="16" cy="7" r="1.7" fill="#ffedd1"/></svg><strong>CISG</strong><span>国际货物买卖纠纷辅助分析系统</span></div>""")
+    for col, item in zip(cols[1:], pages):
+        with col:
+            st.page_link(item, width="stretch")
+page.run()
+html(
+    '<div class="foot"><span>资料来源　CISG-online 公开案例库</span><span>仅供案例研究，候选措施须结合原始材料和适用条件复核。</span></div>'
 )
-
-
-# =========================
-# 5. 功能选择界面
-# =========================
-
-# 大号胶囊样式只作用于首页这两个并排的功能按钮，
-# 不再全局命中所有按钮，避免子页面“开始分析”“提交审核”被挤成换行。
-st.markdown("""
-<style>
-div[data-testid="stHorizontalBlock"] div.stButton > button,
-div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button {
-    width: 90% !important;
-    height: 40px;
-    min-height: 40px;
-    padding: 0;
-    margin: 0 auto;
-    border-radius: 100px;
-    border: 1px solid #d9e2ec;
-    background-color: rgba(211,211,211,0.1);
-    color: #243b53;
-    font-size: 30px !important;
-    font-weight: 1000 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.2s;
-}
-div[data-testid="stHorizontalBlock"] div.stButton button p,
-div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] button p {
-    font-size: 20px !important;
-    font-weight: 500 !important;
-    color: #243b53 !important;
-    line-height: 1.2 !important;
-    margin: 0;
-    white-space: nowrap;
-}
-div[data-testid="stHorizontalBlock"] div.stButton > button:hover,
-div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button:hover {
-    border: 2px solid #4a90e2;
-    color: #2874c7;
-    background-color: #edf5ff;
-}
-</style>
-""", unsafe_allow_html=True)
-
-col1, col2 = st.columns([1,1],gap="small")
-
-with col1:
-    if st.button("专业文档分析", key="document_button",use_container_width=True):
-        st.session_state.current_page = "document"
-        st.session_state.document_uploaded = False
-        st.rerun()
-
-with col2:
-    if st.button("新案情分析", key="case_button",use_container_width=True):
-        st.session_state.current_page = "case"
-        st.session_state.case_analyzed = False
-        st.session_state.an_phase = "input"
-        st.rerun()
-        
-# =========================
-# 6. 页面调用
-# =========================
-if st.session_state.current_page == "document":
-
-    from src.app.components.document_page import render_document_page
-
-    render_document_page()
-
-
-elif st.session_state.current_page == "case":
-
-    from src.app.components.case_page import render_case_page
-
-    render_case_page()
-
-# =========================
-# 7. 页面底部免责声明
-# =========================
-
-st.markdown("""
-<div class="disclaimer">
-    免责声明：本系统分析结果仅供参考，不构成法律意见。
-    所有候选方案均须经过专业人员人工审核。
-</div>
-""", unsafe_allow_html=True)

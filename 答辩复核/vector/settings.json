@@ -1,0 +1,23 @@
+{
+  "expansion_weight": 0.3,
+  "folds": 11,
+  "md5": "c289bc5d7f2f02c6dc9f2f9b67641813",
+  "model_input": "pretrained vectors",
+  "sha256": {
+    "config/retrieval.yaml": "63caabbdf607cf7e2fd6c95cca2586e4aef1d53fdd4f6ca4eb1b87a38f654176",
+    "data/processed/cases.jsonl": "a234c21779c1f6eda2a157929beb765a04e0e1c7b1272e7944255aef185d3590",
+    "src/extraction/domain_dictionary.py": "a6c8535409062797d3891aad0c2332195d2bc8e8ee85547585015567943a05b1",
+    "src/retrieval/hybrid_ranker.py": "ad4fef42f1ebe9f0039896055270189727404837d0710f39b6c2865538f1ef43",
+    "src/retrieval/query_expansion.py": "163de175e6abaa29c3b3990675d9fee73049ea80faa24cd5b529583293b66829",
+    "src/retrieval/search_service.py": "49ecdf5473470d2e1d55a9a8c7c94c1f26d9e837bef1fc50395e84adcc7c1ca0"
+  },
+  "sim_grid": [
+    0.6,
+    0.55,
+    0.65
+  ],
+  "source": "https://github.com/RaRe-Technologies/gensim-data/releases/download/glove-wiki-gigaword-50/glove-wiki-gigaword-50.gz",
+  "top_k": 3,
+  "validation_metric": "M2 Hit@5",
+  "vector": "GloVe 50d, fixed"
+}

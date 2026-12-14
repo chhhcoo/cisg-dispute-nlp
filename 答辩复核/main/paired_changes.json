@@ -1,0 +1,118 @@
+{
+  "EN_dispute_sibling": {
+    "M0_vs_M1": {
+      "gain": [],
+      "loss": [
+        "CISG-6721",
+        "CISG-6753",
+        "CISG-6878",
+        "CISG-7006",
+        "CISG-7119",
+        "CISG-7519"
+      ],
+      "top5_changed": 24
+    },
+    "M0_vs_aligned": {
+      "gain": [
+        "CISG-7510",
+        "CISG-7530"
+      ],
+      "loss": [
+        "CISG-6369",
+        "CISG-6511",
+        "CISG-6878",
+        "CISG-7119",
+        "CISG-7519"
+      ],
+      "top5_changed": 25
+    },
+    "direct_vs_aligned": {
+      "gain": [],
+      "loss": [],
+      "top5_changed": 4
+    }
+  },
+  "ZH_title_to_EN": {
+    "M0_vs_M1": {
+      "gain": [],
+      "loss": [],
+      "top5_changed": 24
+    },
+    "M0_vs_aligned": {
+      "gain": [
+        "CISG-1405",
+        "CISG-1496",
+        "CISG-256",
+        "CISG-462",
+        "CISG-4973",
+        "CISG-549",
+        "CISG-5922",
+        "CISG-6221",
+        "CISG-6272",
+        "CISG-6279",
+        "CISG-6355",
+        "CISG-6359",
+        "CISG-6369",
+        "CISG-6375",
+        "CISG-6392",
+        "CISG-6489",
+        "CISG-6511",
+        "CISG-6614",
+        "CISG-6721",
+        "CISG-6753",
+        "CISG-6762",
+        "CISG-6778",
+        "CISG-6785",
+        "CISG-6909",
+        "CISG-6971",
+        "CISG-7006",
+        "CISG-7026",
+        "CISG-7077",
+        "CISG-7119",
+        "CISG-7157",
+        "CISG-7177",
+        "CISG-7222",
+        "CISG-7229",
+        "CISG-7271",
+        "CISG-7289",
+        "CISG-7334",
+        "CISG-7383",
+        "CISG-7385",
+        "CISG-7418",
+        "CISG-7465",
+        "CISG-7491",
+        "CISG-7501",
+        "CISG-7510",
+        "CISG-7519",
+        "CISG-7524",
+        "CISG-7530",
+        "CISG-7541",
+        "CISG-7545",
+        "CISG-7548",
+        "CISG-7553",
+        "CISG-7565",
+        "CISG-7643",
+        "CISG-7698",
+        "CISG-7848",
+        "CISG-7969",
+        "CISG-8162",
+        "CISG-8166",
+        "CISG-8185",
+        "CISG-8192",
+        "CISG-959"
+      ],
+      "loss": [],
+      "top5_changed": 94
+    },
+    "direct_vs_aligned": {
+      "gain": [
+        "CISG-462",
+        "CISG-7541"
+      ],
+      "loss": [
+        "CISG-7202"
+      ],
+      "top5_changed": 27
+    }
+  }
+}

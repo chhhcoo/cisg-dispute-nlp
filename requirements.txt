@@ -5,12 +5,14 @@ PyYAML>=6.0
 pytest>=8.0
 
 # A：文档解析、关键词与摘要
-# 以下为“可选加速/增强依赖”：未安装时 src/document 会自动回退到标准库实现
+# 中文辅助分词采用 jieba，领域短语优先匹配
+jieba==0.42.1
+setuptools>=70,<81     # jieba 兼容旧版 pkg_resources
 PyMuPDF>=1.23          # PDF 文本提取；未装时回退 pypdf（至少装 pypdf 或 PyMuPDF 之一）
 pypdf>=4.0             # PDF 轻量回退后端
 python-docx>=1.1       # DOCX 文本提取；未装时直接读 OOXML
-scikit-learn>=1.4      # TF-IDF；未装时用标准库 TF-IDF 回退
-networkx>=3.2          # TextRank；未装时用纯 Python 幂迭代回退
+scikit-learn>=1.4      # 可选实验依赖
+networkx>=3.2          # 可选实验依赖，网页使用稀疏图幂迭代
 regex>=2024.1.1        # 可选，当前代码用标准库 re 即可
 
 # B：检索与查询扩展
@@ -20,5 +22,6 @@ numpy>=1.26
 nltk>=3.8              # 英文分词（首次使用需下载停用词/分词数据）
 
 # C：网页展示
-streamlit>=1.32
+streamlit==1.68.0
 pandas>=2.2
+requests>=2.31,<3
